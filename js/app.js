@@ -1,13 +1,19 @@
 (function () {
   const { SEZIONI, IMPOSTAZIONI, datiVuoti, normalizza } = Modello;
   const CHIAVE = 'patrimonio.v1';
-  const SCHEDE = {
-    Riepilogo: [], Patrimonio: ['conti', 'investimenti', 'beni'], Debiti: ['debiti'],
-    'Entrate e spese': ['buste', 'bollette'], Obiettivi: ['obiettivi'], 'Dati e ipotesi': [],
-  };
+  const SCHEDE = [
+    { id: 'home', nome: 'Home', icona: '◎' },
+    { id: 'patrimonio', nome: 'Patrimonio', icona: '▤', sezioni: ['conti', 'investimenti', 'beni', 'debiti'] },
+    { id: 'flussi', nome: 'Entrate e spese', icona: '⇅', sezioni: ['buste', 'bollette'] },
+    { id: 'obiettivi', nome: 'Obiettivi', icona: '★', sezioni: ['obiettivi'] },
+    { id: 'simula', nome: 'Simula', icona: '∿' },
+    { id: 'impostazioni', nome: 'Impostazioni', icona: '⚙' },
+  ];
+  const { el, euro, numero, percento, eroe, riquadro, righe, grafico } = UI;
 
   let dati = carica();
-  let scheda = 'Riepilogo';
+  let scheda = 'home';
+  let simulatore = null;
   let modifica = null; // { sezione, indice }
 
   function carica() {
@@ -21,22 +27,9 @@
       return datiVuoti();
     }
   }
-  const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(dati));
+  const salva = () => { localStorage.setItem(CHIAVE, JSON.stringify(dati)); Simulatori.azzera(); };
   const aggiorna = () => { salva(); disegna(); };
 
-  // Solo nodi di testo: i contenuti dei backup importati non vengono mai interpretati come HTML.
-  function el(tag, attr = {}, ...figli) {
-    const nodo = document.createElement(tag);
-    for (const [k, v] of Object.entries(attr)) {
-      if (k.startsWith('on')) nodo.addEventListener(k.slice(2), v);
-      else if (v !== false && v != null) nodo.setAttribute(k, v);
-    }
-    nodo.append(...figli.flat().filter((x) => x != null && x !== false));
-    return nodo;
-  }
-
-  const euro = (v) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
-  const percento = (v) => Math.round(v * 100) + '%';
   const meseCorrente = () => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -44,7 +37,7 @@
   const mostra = (campo, v) => {
     if (v === '' || v == null) return '—';
     if (campo.type === 'select') return campo.options[v] ?? v;
-    if (campo.type === 'number') return campo.key === 'tasso' ? v + '%' : euro(v);
+    if (campo.type === 'number') return campo.key === 'tasso' ? v + '%' : euro(v, 2);
     return String(v);
   };
 
@@ -105,27 +98,34 @@
     return `${anni} anni e ${p.mesi % 12} mesi, interessi ≈ ${euro(p.interessi)}`;
   }
 
-  const scheda_ = (titolo, valore, nota) => el('div', { class: 'card' },
-    el('span', {}, titolo), el('strong', {}, valore), nota ? el('small', {}, nota) : null);
   const barra = (p) => el('progress', { max: 1, value: p });
+  const vai = (id, sim = null) => { scheda = id; simulatore = sim; modifica = null; disegna(); scrollTo(0, 0); };
 
   function riepilogo() {
     const f = Calc.flussoMensile(dati);
     const ris = Calc.riserva(dati);
     const fi = Calc.indipendenza(dati);
     const derivate = Calc.speseDaSaldi(dati);
+    const punteggio = Sim.salute({ entrate: f.entrate, libero: f.libero, versamenti: f.versamenti, rate: f.rate,
+      mesiCoperti: ris.mesiCoperti ?? 0, mesiObiettivo: Number(dati.impostazioni.mesiEmergenza) || 6,
+      progressoFire: fi ? fi.progresso : 0 });
+    const storico = [...dati.storico].sort((a, b) => a.mese.localeCompare(b.mese));
     return [
-      el('div', { class: 'cards' },
-        scheda_('Patrimonio netto', euro(Calc.patrimonioNetto(dati))),
-        scheda_('Liquidità (conti e contanti)', euro(Calc.liquidita(dati))),
-        scheda_('Investimenti e fondi', euro(Calc.totaleInvestimenti(dati))),
-        scheda_('Immobili, beni, crediti', euro(Calc.totaleBeni(dati))),
-        scheda_('Debiti residui', euro(Calc.totaleDebiti(dati)))),
-      el('section', {}, el('h2', {}, 'Bilancio di un mese medio'),
-        el('table', { class: 'bilancio' }, el('tbody', {},
-          [['Entrate', f.entrate], ['Rate', -f.rate], ['Bollette', -f.bollette], ['Spese di vita', -f.vita],
-            ['Versamenti a investimenti', -f.versamenti], ['Rimane libero', f.libero]]
-            .map(([t, v]) => el('tr', {}, el('td', {}, t), el('td', {}, euro(v)))))),
+      eroe('Patrimonio netto', euro(Calc.patrimonioNetto(dati)), null, [
+        ['liquidità', euro(Calc.liquidita(dati))], ['investimenti', euro(Calc.totaleInvestimenti(dati))],
+        ['immobili e beni', euro(Calc.totaleBeni(dati))], ['debiti', euro(Calc.totaleDebiti(dati))]]),
+      el('button', { type: 'button', class: 'scorciatoia', onclick: () => vai('simula', 'fire') },
+        el('span', { class: 'etichetta' }, '🔥 Indipendenza finanziaria'),
+        el('strong', {}, !fi ? 'Inserisci le spese di vita' : fi.anni === null ? 'oltre 100 anni' : `tra ${numero(fi.anni)} anni`),
+        el('span', {}, fi ? `Capitale ${euro(fi.capitale)} su ${euro(fi.target)} · simula →` : 'Apri il simulatore →'),
+        fi ? barra(fi.progresso) : null),
+      punteggio ? riquadro('Salute finanziaria',
+        el('p', { class: 'punteggio' }, el('strong', {}, String(punteggio.totale)), ' / 100'),
+        punteggio.voci.map((v) => el('div', { class: 'voce' }, el('span', {}, v.nome), el('span', {}, `${v.punti}/25`),
+          el('progress', { max: 25, value: v.punti })))) : null,
+      riquadro('Bilancio di un mese medio',
+        righe([['Entrate', f.entrate], ['Rate', -f.rate], ['Bollette', -f.bollette], ['Spese di vita', -f.vita],
+          ['Versamenti a investimenti', -f.versamenti], ['Rimane libero', f.libero]].map(([t, v]) => [t, euro(v)])),
         derivate === null ? null : el('p', {}, `Spese di vita ricavate dagli ultimi due saldi: ${euro(derivate)} al mese.`),
         el('button', { type: 'button', onclick: () => {
           const mese = meseCorrente();
@@ -133,26 +133,20 @@
           dati.storico.push({ mese, liquidita: Calc.liquidita(dati), patrimonio: Calc.patrimonioNetto(dati) });
           aggiorna();
         } }, 'Fotografa i saldi di questo mese')),
-      dati.storico.length ? el('section', {}, el('h2', {}, 'Storico'),
-        el('table', { class: 'bilancio' }, el('tbody', {},
-          [...dati.storico].sort((a, b) => b.mese.localeCompare(a.mese)).map((s) => el('tr', {},
-            el('td', {}, s.mese), el('td', {}, 'liquidità ' + euro(s.liquidita)), el('td', {}, 'patrimonio ' + euro(s.patrimonio))))))) : null,
-      el('section', {}, el('h2', {}, 'Strategia e obiettivi'),
+      storico.length ? riquadro('Andamento', storico.length > 1
+        ? grafico([{ nome: 'Patrimonio', valori: storico.map((s) => Number(s.patrimonio) || 0) },
+          { nome: 'Liquidità', valori: storico.map((s) => Number(s.liquidita) || 0) }], storico.map((s) => String(s.mese)), 'Patrimonio e liquidità mese per mese')
+        : el('p', {}, `Prima fotografia: ${storico[0].mese}. Il grafico compare dal secondo mese.`)) : null,
+      riquadro('Obiettivi',
         el('h3', {}, 'Riserva di emergenza'),
         ris.mesiCoperti === null ? el('p', {}, 'Inserisci spese, bollette o rate per calcolarla.')
-          : el('p', {}, `La liquidità copre ${ris.mesiCoperti.toLocaleString('it-IT', { maximumFractionDigits: 1 })} mesi. Traguardo: ${euro(ris.target)}.`),
+          : el('p', {}, `La liquidità copre ${numero(ris.mesiCoperti)} mesi. Traguardo: ${euro(ris.target)}.`),
         dati.obiettivi.map((o) => {
           const r = Calc.obiettivo(o, meseCorrente());
           return el('div', {}, el('h3', {}, o.nome), barra(r.progresso),
             el('p', {}, `${percento(r.progresso)}, mancano ${euro(r.manca)}` +
               (r.alMese === null ? '' : `, servono ${euro(r.alMese)} al mese`)));
-        }),
-        el('h3', {}, 'Indipendenza finanziaria'),
-        fi === null ? el('p', {}, 'Inserisci le spese di vita per calcolarla.') : el('div', {}, barra(fi.progresso),
-          el('p', {}, `Capitale ${euro(fi.capitale)} su ${euro(fi.target)} (${percento(fi.progresso)}).`),
-          el('p', {}, fi.anni === null ? 'Con il risparmio attuale non si raggiunge entro 100 anni.'
-            : `Investendo ${euro(fi.mensile)} al mese: circa ${fi.anni.toLocaleString('it-IT', { maximumFractionDigits: 1 })} anni.`),
-          el('small', {}, 'Stima indicativa basata sulle tue ipotesi, non è una consulenza finanziaria.'))),
+        })),
     ];
   }
 
@@ -185,12 +179,20 @@
   }
 
   function disegna() {
-    document.querySelector('nav').replaceChildren(...Object.keys(SCHEDE).map((s) =>
-      el('button', { type: 'button', 'aria-current': s === scheda ? 'page' : false,
-        onclick: () => { scheda = s; modifica = null; disegna(); } }, s)));
-    const contenuto = scheda === 'Riepilogo' ? riepilogo()
-      : scheda === 'Dati e ipotesi' ? impostazioni()
-      : SCHEDE[scheda].map(sezione);
+    document.querySelector('nav').replaceChildren(...SCHEDE.map((v) =>
+      el('button', { type: 'button', 'data-scheda': v.id, 'aria-current': v.id === scheda ? 'page' : false,
+        onclick: () => vai(v.id) }, el('span', { 'aria-hidden': 'true' }, v.icona), v.nome)));
+    const corrente = SCHEDE.find((v) => v.id === scheda);
+    const contenuto = scheda === 'home' ? riepilogo()
+      : scheda === 'impostazioni' ? impostazioni()
+      : scheda === 'simula' ? Simulatori.pagina(simulatore, dati, {
+        apri: (id) => vai('simula', id), ridisegna: disegna,
+        aggiungiDebito: (debito) => {
+          if (!confirm(`Aggiungere “${debito.nome}” (rata ${euro(debito.rata, 2)}) ai tuoi debiti?`)) return;
+          dati.debiti.push(debito); salva(); vai('patrimonio');
+        },
+      })
+      : corrente.sezioni.map(sezione);
     document.querySelector('main').replaceChildren(...contenuto.flat().filter(Boolean));
   }
 

@@ -10,7 +10,7 @@
 | Buste paga | Buste paga e altre entrate |
 | Spese di vita (generiche) | Dati e ipotesi |
 | Vacanze, accantonamento | Obiettivi |
-| Indipendenza finanziaria | Calcolata nel Riepilogo |
+| Indipendenza finanziaria | Home e simulatore |
 
 Aggiunte non richieste: immobili e beni (senza la casa il mutuo renderebbe il patrimonio negativo)
 e prestiti fatti ad altri.
@@ -28,9 +28,18 @@ e prestiti fatti ad altri.
   Capitale = investimenti, PAC e assicurativi. Il rendimento (3% reale) è un'ipotesi modificabile.
 - "Già messo da parte" di un obiettivo è una quota della liquidità, non si somma al patrimonio.
 
+## Simulatori
+Indipendenza finanziaria, piano di accumulo, fondo pensione, mutuo, prestito. Partono dai dati inseriti;
+muovere i cursori non modifica l'archivio. L'aspetto si ispira a una pagina indicata dal committente
+(tema scuro, risultato in evidenza, cursori); codice e calcoli sono scritti da zero.
+
+- Valori fiscali 2026: IRPEF 23/33/43%, deducibilità previdenza complementare 5.300 € (`js/sim.js`).
+- Punteggio di salute (0–100): 25 punti ciascuno per risparmio (pieno al 20%), riserva di emergenza,
+  peso delle rate (zero al 40% del reddito) e avanzamento verso l'indipendenza.
+- Con pensione pubblica: capitale = spese fino alla pensione + parte scoperta dopo, attualizzate.
+
 ## Prossimi passi possibili
-1. Grafici dell'andamento del patrimonio.
-2. Scadenze di bollette e rate.
-3. Ripartizione del risparmio libero tra gli obiettivi, scenari "cosa succede se".
-4. Protezione con password e cifratura dei dati e dei backup.
-5. Importazione dell'estratto conto (CSV).
+1. Scadenze di bollette e rate.
+2. Ripartizione del risparmio libero tra gli obiettivi, scenari "cosa succede se".
+3. Protezione con password e cifratura dei dati e dei backup.
+4. Importazione dell'estratto conto (CSV).
