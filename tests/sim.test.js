@@ -14,6 +14,29 @@ test('ammortamento francese e italiano', () => {
   assert.strictEqual(S.ammortamento(1200, 12, 0).interessi, 0);
 });
 
+test('mutuo variabile', () => {
+  const fisso = S.ammortamento(150000, 240, 3);
+  const fermo = S.ammortamento(150000, 240, S.scenarioTasso({ tasso: 3, variazione: 0, anni: 3, tetto: 0 }));
+  vicino(fermo.interessi, fisso.interessi, 0.01);
+  const su = S.ammortamento(150000, 240, S.scenarioTasso({ tasso: 3, variazione: 2, anni: 3, tetto: 0 }));
+  assert.ok(su.rataMax > su.primaRata && su.interessi > fisso.interessi);
+  vicino(su.punti.at(-1).residuo, 0, 0.01);
+  const cap = S.ammortamento(150000, 240, S.scenarioTasso({ tasso: 3, variazione: 2, anni: 3, tetto: 3 }));
+  vicino(cap.interessi, fisso.interessi, 0.01);
+  const t = S.scenarioTasso({ tasso: 1, variazione: -3, anni: 1, tetto: 0 });
+  assert.strictEqual(t(13), 0);
+});
+
+test('pensione INPS contributiva', () => {
+  const base = { montante: 100000, ral: 30000, crescita: 0, aliquota: 33, rivalutazione: 0, eta: 57, etaPensione: 67, anniContributi: 15 };
+  const r = S.inps(base);
+  vicino(r.montante, 199000, 0.01);
+  vicino(r.annua, 199000 * 0.05514, 0.01);
+  vicino(r.mensile, r.annua / 13, 0.001);
+  assert.strictEqual(r.anniContributi, 25);
+  assert.strictEqual(S.inps({ ...base, etaPensione: 71 }).coefficiente, 6.382);
+});
+
 test('TAEG', () => {
   const rata = S.ammortamento(10000, 36, 7).primaRata;
   vicino(S.taeg(10000, 0, rata, 36), 7.23, 0.01);

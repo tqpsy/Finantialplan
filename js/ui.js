@@ -70,5 +70,5 @@
         el('tbody', {}, etichette.map((t, i) => el('tr', {}, el('td', {}, t), serie.map((s) => el('td', {}, euro(s.valori[i])))))))));
   }
 
-  window.UI = { el, euro, numero, percento, statistiche, eroe, riquadro, righe, grafico };
+  window.UI = { el, svg, euro, numero, percento, statistiche, eroe, riquadro, righe, grafico };
 })();

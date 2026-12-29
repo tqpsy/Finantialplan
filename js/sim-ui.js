@@ -4,7 +4,8 @@
 
   // Cursore + casella per scrivere il valore esatto.
   const c = (key, label, min, max, step, unita = '') => ({ key, label, min, max, step, unita });
-  const s = (key, label, opzioni) => ({ key, label, opzioni });
+  const s = (key, label, opzioni, ridisegna = false) => ({ key, label, opzioni, ridisegna });
+  const variabile = (v) => v.regime === 'variabile';
 
   const anni = (punti) => punti.map((p) => p.anno + ' a.');
   const arrotonda = (v) => Math.round(v * 100) / 100;
@@ -86,28 +87,93 @@
       nota: `Deducibili fino a ${euro(Sim.LIMITE_DEDUZIONE)} all’anno (contributi tuoi e dell’azienda, TFR escluso): qui il risparmio è calcolato solo sul tuo versamento. La rendita reale dipende dalle condizioni del fondo.`,
     },
     mutuo: {
-      icona: '🏠', titolo: 'Mutuo', testo: 'Rata, interessi e piano francese o italiano.',
-      campi: [c('importo', 'Importo', 10000, 600000, 1000, '€'), c('durata', 'Durata', 1, 30, 1, 'anni'),
-        c('tasso', 'Tasso annuo', 0, 10, 0.05, '%'), s('tipo', 'Tipo di piano', { francese: 'Francese (rata costante)', italiano: 'Italiano (rata che scende)' })],
+      icona: '🏠', titolo: 'Mutuo', testo: 'Tasso fisso o variabile, rata, interessi e rischio rialzo.',
+      campi: [s('regime', 'Tipo di tasso', { fisso: 'Fisso', variabile: 'Variabile' }, true),
+        c('importo', 'Importo', 10000, 600000, 1000, '€'), c('durata', 'Durata', 1, 30, 1, 'anni'),
+        c('tasso', 'Tasso annuo di partenza (indice + spread)', 0, 10, 0.05, '%'),
+        { ...c('variazione', 'Scenario: di quanto cambia il tasso (negativo = scende)', -3, 6, 0.25, 'punti'), se: variabile },
+        { ...c('anniVariazione', 'In quanti anni avviene il cambio', 1, 15, 1, 'anni'), se: variabile },
+        { ...c('tetto', 'Tetto massimo (CAP), 0 = nessuno', 0, 12, 0.1, '%'), se: variabile },
+        { ...c('tassoFisso', 'Tasso fisso con cui confrontare', 0, 10, 0.05, '%'), se: variabile },
+        s('tipo', 'Tipo di piano', { francese: 'Francese', italiano: 'Italiano (quota capitale costante)' })],
       iniziali(d) {
         const m = d.debiti.find((x) => x.tipo === 'mutuo'), p = m && Calc.pianoDebito(m);
-        return { importo: m ? m.residuo : 150000, durata: p ? Math.max(1, Math.round(p.mesi / 12)) : 20,
-          tasso: m ? Number(m.tasso) || 0 : 3.5, tipo: 'francese' };
+        const tasso = m ? Number(m.tasso) || 0 : 3.5;
+        return { regime: 'fisso', importo: m ? m.residuo : 150000, durata: p ? Math.max(1, Math.round(p.mesi / 12)) : 20,
+          tasso, variazione: 1, anniVariazione: 3, tetto: 0, tassoFisso: arrotonda(tasso + 0.5), tipo: 'francese' };
       },
-      esito(v) {
-        const a = Sim.ammortamento(v.importo, v.durata * 12, v.tasso, v.tipo), entrate = Calc.redditoMensile(UI.dati());
+      esito(v, dati) {
+        const mesi = v.durata * 12, entrate = Calc.redditoMensile(dati);
+        const piano = (tasso) => Sim.ammortamento(v.importo, mesi, tasso, v.tipo);
+        const a = variabile(v) ? piano(Sim.scenarioTasso({ tasso: v.tasso, variazione: v.variazione, anni: v.anniVariazione, tetto: v.tetto })) : piano(v.tasso);
         const punti = a.punti.map((p) => ({ ...p, anno: arrotonda(p.mese / 12) }));
-        return [eroe(v.tipo === 'italiano' ? 'Prima rata mensile' : 'Rata mensile', euro(a.primaRata, 2),
-          v.tipo === 'italiano' ? `ultima rata ${euro(a.ultimaRata, 2)}` : `per ${v.durata} anni`,
-          [['totale pagato', euro(a.totale)], ['interessi', euro(a.interessi)],
-            ['rata sul tuo reddito', entrate ? percento(a.primaRata / entrate) : '—']]),
-        riquadro('Debito nel tempo', grafico([
+        const andamento = riquadro('Debito nel tempo', grafico([
           { nome: 'Debito residuo', valori: punti.map((p) => p.residuo) },
-          { nome: 'Interessi pagati', valori: punti.map((p) => p.interessi) }], anni(punti), 'Debito residuo e interessi nel tempo'))];
+          { nome: 'Interessi pagati', valori: punti.map((p) => p.interessi) }], anni(punti), 'Debito residuo e interessi nel tempo'));
+        const suReddito = (rata) => (entrate ? percento(rata / entrate) : '—');
+        if (!variabile(v)) {
+          return [eroe(v.tipo === 'italiano' ? 'Prima rata mensile' : 'Rata mensile', euro(a.primaRata, 2),
+            v.tipo === 'italiano' ? `ultima rata ${euro(a.ultimaRata, 2)}` : `per ${v.durata} anni`,
+            [['totale pagato', euro(a.totale)], ['interessi', euro(a.interessi)], ['rata sul tuo reddito', suReddito(a.primaRata)]]),
+          andamento];
+        }
+        const fisso = piano(v.tassoFisso), diff = fisso.interessi - a.interessi;
+        return [eroe('Rata di partenza', euro(a.primaRata, 2), `nello scenario arriva al massimo a ${euro(a.rataMax, 2)}`,
+          [['interessi', euro(a.interessi)], ['totale pagato', euro(a.totale)], ['rata massima sul reddito', suReddito(a.rataMax)]]),
+        riquadro('La tua rata nel tempo', grafico([
+          { nome: 'Variabile', valori: punti.map((p) => p.rata) },
+          { nome: 'Fisso', valori: punti.map((p) => fisso.punti.find((q) => q.mese === p.mese).rata) }], anni(punti), 'Rata variabile e fissa nel tempo')),
+        riquadro('Fisso o variabile?', el('p', {}, diff >= 0
+          ? `In questo scenario il variabile costa ${euro(diff)} in meno di interessi.`
+          : `In questo scenario il fisso costa ${euro(-diff)} in meno di interessi.`),
+          righe([['Fisso', euro(fisso.primaRata, 2) + ' al mese', 'interessi ' + euro(fisso.interessi)]])),
+        riquadro('Se il tasso salisse subito', righe([0, 1, 2, 3].map((x) => {
+          const t = v.tetto > 0 ? Math.min(v.tasso + x, v.tetto) : v.tasso + x, y = piano(t);
+          return [x ? `+${x} ${x === 1 ? 'punto' : 'punti'}` : 'Oggi', euro(y.primaRata, 2) + ' al mese', suReddito(y.primaRata) + ' del reddito'];
+        }))),
+        andamento];
       },
-      impegno: (v) => ({ tipo: 'mutuo', nome: 'Mutuo simulato', residuo: v.importo, tasso: v.tasso,
-        rata: arrotonda(Sim.ammortamento(v.importo, v.durata * 12, v.tasso, v.tipo).primaRata) }),
-      nota: 'Spese di perizia, istruttoria e assicurazione escluse.',
+      impegno: (v) => ({ tipo: 'mutuo', nome: v.regime === 'variabile' ? 'Mutuo variabile simulato' : 'Mutuo simulato',
+        residuo: v.importo, tasso: v.tasso, rata: arrotonda(Sim.ammortamento(v.importo, v.durata * 12, v.tasso, v.tipo).primaRata) }),
+      nota: 'Lo scenario variabile è un’ipotesi scelta da te, non una previsione dei tassi. Spese di perizia, istruttoria e assicurazione escluse.',
+    },
+    inps: {
+      icona: '🏛️', titolo: 'Pensione INPS', testo: 'Stima della pensione pubblica con il metodo contributivo.', memorizza: true,
+      campi: [c('eta', 'La tua età', 18, 70, 1, 'anni'), c('etaPensione', 'Età di uscita', 57, 71, 1, 'anni'),
+        c('anniContributi', 'Anni di contributi già versati', 0, 45, 1, 'anni'),
+        c('montante', 'Montante contributivo di oggi (estratto conto INPS)', 0, 600000, 1000, '€'),
+        c('ral', 'Retribuzione lorda annua', 0, 120000, 500, '€'),
+        c('crescita', 'Crescita dello stipendio oltre l’inflazione', 0, 4, 0.1, '%'),
+        c('rivalutazione', 'Rivalutazione del montante oltre l’inflazione (PIL)', 0, 3, 0.1, '%'),
+        s('aliquota', 'Posizione', { 33: 'Lavoratore dipendente (33%)', 24: 'Artigiano o commerciante (circa 24%)' }),
+        c('tasse', 'Tasse sulla pensione (stima tua)', 0, 43, 1, '%')],
+      iniziali(d) {
+        // la media mensile è netta: la retribuzione lorda è solo un punto di partenza da correggere
+        const netto = Calc.redditoMensile(d);
+        return { eta: 35, etaPensione: 67, anniContributi: 10, montante: 80000,
+          ral: netto ? Math.round((netto * 12 * 1.4) / 500) * 500 : 30000,
+          crescita: 0.5, rivalutazione: 0.7, aliquota: 33, tasse: 23 };
+      },
+      esito(v, dati) {
+        const r = Sim.inps({ ...v, aliquota: Number(v.aliquota) });
+        const netta = (r.annua * (1 - v.tasse / 100)) / 12;
+        const scenario = (rivalutazione) => Sim.inps({ ...v, aliquota: Number(v.aliquota), rivalutazione }).mensile;
+        return [eroe('Pensione lorda al mese', euro(r.mensile), `13 mensilità, in euro di oggi · uscita a ${v.etaPensione} anni`,
+          [['netta indicativa (media su 12 mesi)', euro(netta)], ['rispetto all’ultimo stipendio', percento(r.sostituzione)],
+            ['montante finale', euro(r.montante)], ['coefficiente', numero(r.coefficiente, 3) + '%']]),
+        dati.impostazioni.inps ? null : el('section', { class: 'avviso' }, el('h2', {}, 'Valori di esempio'),
+          el('p', {}, 'Età, anni di contributi, montante e retribuzione non sono i tuoi: inseriscili qui sotto. L’app li ricorderà.')),
+        r.anniContributi < 20 ? el('section', { class: 'avviso' }, el('h2', {}, 'Attenzione'),
+          el('p', {}, `Con ${r.anniContributi} anni di contributi non si raggiungono i 20 richiesti per la pensione di vecchiaia.`)) : null,
+        riquadro('Scenari di rivalutazione', righe([['Prudente (0%)', euro(scenario(0)) + ' al mese'],
+          ['Il tuo', euro(r.mensile) + ' al mese'], ['Ottimista (1,5%)', euro(scenario(1.5)) + ' al mese']])),
+        riquadro('Montante nel tempo', grafico([
+          { nome: 'Montante', valori: r.punti.map((p) => p.montante) },
+          { nome: 'Contributi', valori: r.punti.map((p) => p.versato) }], anni(r.punti), 'Montante contributivo nel tempo'))].filter(Boolean);
+      },
+      usaNelFire: (v) => ({ pensione: Math.round((Sim.inps({ ...v, aliquota: Number(v.aliquota) }).annua * (1 - v.tasse / 100)) / 12),
+        eta: v.eta, etaPensione: v.etaPensione }),
+      nota: 'Vale per chi ha contributi dal 1996 (contributivo puro): con anni precedenti la stima non è adatta. Coefficienti 2027–2028; quelli futuri saranno probabilmente più bassi. L’età richiesta sale: 67 anni e 1 mese nel 2027, 67 anni e 3 mesi nel 2028. Controlla i valori su “La mia pensione futura” del sito INPS.',
     },
     prestito: {
       icona: '💳', titolo: 'Prestito personale', testo: 'Rata, TAEG con le spese e confronto tra durate.',
@@ -135,7 +201,7 @@
   function controllo(campo, valori, cambia) {
     if (campo.opzioni) {
       return el('label', { class: 'cursore' }, campo.label, el('select', { name: campo.key,
-        onchange: (e) => { valori[campo.key] = e.target.value; cambia(); } },
+        onchange: (e) => { valori[campo.key] = e.target.value; cambia(campo.ridisegna); } },
         Object.entries(campo.opzioni).map(([k, t]) => el('option', { value: k, selected: String(valori[campo.key]) === k }, t))));
     }
     const limita = (v) => Math.max(campo.min, Math.min(campo.unita === '€' ? 1e9 : campo.max, Number(v) || 0));
@@ -160,19 +226,28 @@
           el('span', { class: 'icona' }, m.icona), el('strong', {}, m.titolo), el('span', {}, m.testo))))];
     }
     const m = SIMULATORI[id];
-    UI.dati = () => dati;
-    const valori = stato[id] || (stato[id] = m.iniziali(dati));
+    // i valori da memorizzare (dati personali scritti a mano) restano nell'archivio
+    const salvati = m.memorizza ? dati.impostazioni[id] : null;
+    const valori = stato[id] || (stato[id] = { ...m.iniziali(dati), ...salvati });
     const testa = el('div'), corpo = el('div');
-    const cambia = () => {
-      const [primo, ...resto] = m.esito(valori);
+    const mostra = () => {
+      const [primo, ...resto] = m.esito(valori, dati);
       testa.replaceChildren(primo); corpo.replaceChildren(...resto);
     };
-    cambia();
+    const cambia = (ridisegna) => {
+      if (m.memorizza) azioni.memorizza(id, { ...valori });
+      if (ridisegna) azioni.ridisegna(); else mostra();
+    };
+    mostra();
     return [el('div', { class: 'barra-sim' },
       el('button', { type: 'button', onclick: () => azioni.apri(null) }, '← Simulatori'), el('span', {}, m.icona + ' ' + m.titolo)),
       testa,
-      riquadro('Parametri', m.campi.map((campo) => controllo(campo, valori, cambia)),
-        el('button', { type: 'button', onclick: () => { delete stato[id]; azioni.ridisegna(); } }, 'Ripristina dai miei dati'),
+      riquadro('Parametri', m.campi.filter((campo) => !campo.se || campo.se(valori)).map((campo) => controllo(campo, valori, cambia)),
+        el('button', { type: 'button', onclick: () => { delete stato[id]; if (m.memorizza) azioni.memorizza(id); azioni.ridisegna(); } }, 'Ripristina dai miei dati'),
+        m.usaNelFire ? el('button', { type: 'button', onclick: () => {
+          stato.fire = { ...(stato.fire || SIMULATORI.fire.iniziali(dati)), ...m.usaNelFire(valori) };
+          azioni.apri('fire');
+        } }, 'Usa nell’indipendenza finanziaria') : null,
         m.impegno ? el('button', { type: 'button', onclick: () => azioni.aggiungiDebito(m.impegno(valori)) }, 'Aggiungi ai miei debiti') : null),
       corpo,
       el('p', { class: 'nota' }, m.nota + ' Simulazione indicativa, non è una consulenza finanziaria.')];

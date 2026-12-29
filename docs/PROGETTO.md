@@ -29,14 +29,22 @@ e prestiti fatti ad altri.
 - "Già messo da parte" di un obiettivo è una quota della liquidità, non si somma al patrimonio.
 
 ## Simulatori
-Indipendenza finanziaria, piano di accumulo, fondo pensione, mutuo, prestito. Partono dai dati inseriti;
+Indipendenza finanziaria, piano di accumulo, fondo pensione, mutuo (fisso e variabile), pensione INPS, prestito. Partono dai dati inseriti;
 muovere i cursori non modifica l'archivio. L'aspetto si ispira a una pagina indicata dal committente
-(tema scuro, risultato in evidenza, cursori); codice e calcoli sono scritti da zero.
+(risultato in evidenza, cursori); codice e calcoli sono scritti da zero.
 
 - Valori fiscali 2026: IRPEF 23/33/43%, deducibilità previdenza complementare 5.300 € (`js/sim.js`).
 - Punteggio di salute (0–100): 25 punti ciascuno per risparmio (pieno al 20%), riserva di emergenza,
   peso delle rate (zero al 40% del reddito) e avanzamento verso l'indipendenza.
 - Con pensione pubblica: capitale = spese fino alla pensione + parte scoperta dopo, attualizzate.
+
+- Mutuo variabile: tasso rivisto ogni anno secondo lo scenario scelto, rata ricalcolata sul residuo.
+- INPS: metodo contributivo in euro di oggi; coefficienti 2027–2028 (decreto 16 ottobre 2026, confrontati su
+  pensionechiara.it ed escap.it). Da aggiornare al prossimo biennio in `js/sim.js`.
+
+## Aspetto
+Tre stili (Chiaro, Giornale, Pop) in `style.css`, scelti con "Aa" o da "Altro".
+Font inclusi in `fonts/` (licenza SIL OFL), così funzionano offline.
 
 ## Prossimi passi possibili
 1. Scadenze di bollette e rate.

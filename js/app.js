@@ -2,13 +2,30 @@
   const { SEZIONI, IMPOSTAZIONI, datiVuoti, normalizza } = Modello;
   const CHIAVE = 'patrimonio.v1';
   const SCHEDE = [
-    { id: 'home', nome: 'Home', icona: '◎' },
-    { id: 'patrimonio', nome: 'Patrimonio', icona: '▤', sezioni: ['conti', 'investimenti', 'beni', 'debiti'] },
-    { id: 'flussi', nome: 'Entrate e spese', icona: '⇅', sezioni: ['buste', 'bollette'] },
-    { id: 'obiettivi', nome: 'Obiettivi', icona: '★', sezioni: ['obiettivi'] },
-    { id: 'simula', nome: 'Simula', icona: '∿' },
-    { id: 'impostazioni', nome: 'Impostazioni', icona: '⚙' },
+    { id: 'home', nome: 'Home', icona: 'home' },
+    { id: 'patrimonio', nome: 'Patrimonio', icona: 'patrimonio', sezioni: ['conti', 'investimenti', 'beni', 'debiti'] },
+    { id: 'flussi', nome: 'Entrate e spese', icona: 'flussi', sezioni: ['buste', 'bollette'] },
+    { id: 'obiettivi', nome: 'Obiettivi', icona: 'obiettivi', sezioni: ['obiettivi'] },
+    { id: 'simula', nome: 'Simula', icona: 'simula' },
+    { id: 'impostazioni', nome: 'Altro', icona: 'altro' },
   ];
+  const STILI = {
+    chiaro: { nome: 'Chiaro', testo: 'Pulito e arrotondato, come una banca digitale. Font Manrope.', colore: '#f3f4f8' },
+    giornale: { nome: 'Giornale', testo: 'Carta color avorio e titoli eleganti. Font Fraunces e Source Sans.', colore: '#f7f2e8' },
+    pop: { nome: 'Pop', testo: 'Deciso: bordi neri, ombre nette, giallo. Font Space Grotesk.', colore: '#fff4d6' },
+  };
+  // Icone disegnate a linee, griglia 24×24.
+  const ICONE = {
+    home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', patrimonio: 'M4 7h16v12H4zM4 7l2-3h12l2 3M15 13h2',
+    flussi: 'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4', obiettivi: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8',
+    simula: 'M4 19h16M5 15l5-6 4 3 6-7', altro: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+  };
+  const icona = (id) => UI.svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'icona-nav' }, UI.svg('path', { d: ICONE[id] }));
+  const stileCorrente = () => (STILI[dati.impostazioni.tema] ? dati.impostazioni.tema : 'chiaro');
+  function applicaStile(id) {
+    dati.impostazioni.tema = id;
+    salva(); disegna();
+  }
   const { el, euro, numero, percento, eroe, riquadro, righe, grafico } = UI;
 
   let dati = carica();
@@ -152,6 +169,9 @@
 
   function impostazioni() {
     return [
+      riquadro('Aspetto', el('div', { class: 'stili' }, Object.entries(STILI).map(([id, s]) =>
+        el('button', { type: 'button', 'data-stile': id, 'aria-pressed': String(id === stileCorrente()), onclick: () => applicaStile(id) },
+          el('strong', {}, s.nome), el('span', {}, s.testo))))),
       el('section', {}, el('h2', {}, 'Ipotesi'),
         el('form', { onsubmit: (e) => {
           e.preventDefault();
@@ -179,14 +199,20 @@
   }
 
   function disegna() {
+    document.documentElement.dataset.tema = stileCorrente();
+    document.querySelector('meta[name=theme-color]').setAttribute('content', STILI[stileCorrente()].colore);
     document.querySelector('nav').replaceChildren(...SCHEDE.map((v) =>
       el('button', { type: 'button', 'data-scheda': v.id, 'aria-current': v.id === scheda ? 'page' : false,
-        onclick: () => vai(v.id) }, el('span', { 'aria-hidden': 'true' }, v.icona), v.nome)));
+        onclick: () => vai(v.id) }, icona(v.icona), v.nome)));
     const corrente = SCHEDE.find((v) => v.id === scheda);
     const contenuto = scheda === 'home' ? riepilogo()
       : scheda === 'impostazioni' ? impostazioni()
       : scheda === 'simula' ? Simulatori.pagina(simulatore, dati, {
         apri: (id) => vai('simula', id), ridisegna: disegna,
+        memorizza: (id, valori) => { // senza azzerare i cursori degli altri simulatori
+          if (valori) dati.impostazioni[id] = valori; else delete dati.impostazioni[id];
+          localStorage.setItem(CHIAVE, JSON.stringify(dati));
+        },
         aggiungiDebito: (debito) => {
           if (!confirm(`Aggiungere “${debito.nome}” (rata ${euro(debito.rata, 2)}) ai tuoi debiti?`)) return;
           dati.debiti.push(debito); salva(); vai('patrimonio');
@@ -196,6 +222,10 @@
     document.querySelector('main').replaceChildren(...contenuto.flat().filter(Boolean));
   }
 
+  document.querySelector('#cambia-stile').addEventListener('click', () => {
+    const id = Object.keys(STILI);
+    applicaStile(id[(id.indexOf(stileCorrente()) + 1) % id.length]);
+  });
   disegna();
   navigator.storage?.persist?.(); // chiede al telefono di non cancellare i dati per liberare spazio
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
