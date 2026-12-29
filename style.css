@@ -1,0 +1,29 @@
+:root { color-scheme: light dark; --bordo: color-mix(in srgb, currentColor 18%, transparent); --accento: #1d7a5f; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 70rem; padding: 1rem; font: 16px/1.45 system-ui, sans-serif; }
+h1 { font-size: 1.4rem; margin: 0 0 .6rem; }
+h2 { font-size: 1.1rem; }
+h3 { font-size: 1rem; margin-bottom: .3rem; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+button, input, select { font: inherit; padding: .4rem .7rem; border: 1px solid var(--bordo); border-radius: .4rem; }
+button { cursor: pointer; }
+button[aria-current], button[type=submit] { background: var(--accento); color: #fff; }
+section { border: 1px solid var(--bordo); border-radius: .7rem; padding: 0 1rem 1rem; margin-top: 1rem; }
+form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .8rem; }
+label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--bordo); }
+.bilancio td + td { text-align: right; }
+.azioni { white-space: nowrap; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; margin-top: 1rem; }
+.card { border: 1px solid var(--bordo); border-radius: .7rem; padding: .8rem; display: flex; flex-direction: column; }
+.card strong { font-size: 1.35rem; }
+progress { width: 100%; accent-color: var(--accento); }
+@media (max-width: 40rem) {
+  table:not(.bilancio) thead { display: none; }
+  table:not(.bilancio) tr { display: block; border-bottom: 2px solid var(--bordo); padding: .4rem 0; }
+  table:not(.bilancio) td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .15rem 0; }
+  table:not(.bilancio) td[data-label]::before { content: attr(data-label); opacity: .65; }
+  form label { width: 100%; }
+}
+.bilancio td:first-child { white-space: nowrap; }
