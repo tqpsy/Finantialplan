@@ -195,6 +195,7 @@
   }
 
   disegna();
+  navigator.storage?.persist?.(); // chiede al telefono di non cancellare i dati per liberare spazio
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js');
   }
