@@ -2,6 +2,10 @@
 @font-face { font-family: Fraunces; src: url(fonts/fraunces.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Source Sans 3'; src: url(fonts/source-sans-3.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: 'Space Grotesk'; src: url(fonts/space-grotesk.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url(fonts/jetbrains-mono.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: Outfit; src: url(fonts/outfit.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Caveat; src: url(fonts/caveat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
 
 /* Chiaro (predefinito) */
 :root {
@@ -111,7 +115,7 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
 .avviso { border-color: #b3261e; }
 
 /* Chiaro: schede morbide, riquadro principale pieno, menu sospeso */
-:root:not([data-tema=giornale], [data-tema=pop]) {
+:root[data-tema=chiaro] {
   section, .scorciatoia, .hub button { border-color: transparent; box-shadow: 0 6px 22px rgb(30 30 70 / .07); border-radius: 1.4rem; }
   .eroe { background: linear-gradient(140deg, #4b36c9, #7a4fd8); border: 0; color: #fff; box-shadow: 0 12px 28px rgb(75 54 201 / .3); border-radius: 1.6rem; }
   .eroe .etichetta, .eroe p, .eroe .stats span, .eroe .grande { color: #fff; }
@@ -165,4 +169,88 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
   progress { appearance: none; height: .8rem; border: 2px solid #111; background: #fff; }
   progress::-webkit-progress-bar { background: #fff; }
   progress::-webkit-progress-value { background: var(--accento); }
+}
+
+/* Terminale: monospazio, riquadri tratteggiati, fosforo verde */
+:root[data-tema=terminale] {
+  color-scheme: dark;
+  --f-testo: 'JetBrains Mono', ui-monospace, monospace; --f-titoli: 'JetBrains Mono', ui-monospace, monospace;
+  --sfondo: #050805; --pannello: #0a0f0a; --bordo: #1f4d2c; --testo: #c9f5d3; --tenue: #74a883;
+  --accento: #3ddc75; --su-accento: #03130a; --s1: #00a35c; --s2: #b06fd8;
+  body { font-size: 14px; }
+  h1 { font-size: 1.25rem; }
+  h1::before { content: '> '; color: var(--accento); }
+  h1::after { content: '_'; color: var(--accento); }
+  h2 { font-size: .9rem; text-transform: uppercase; color: var(--accento); }
+  h2::before { content: '## '; opacity: .6; }
+  h2.titolone { font-size: 1.3rem; }
+  section, .eroe, .scorciatoia, .hub button { border: 1px dashed var(--bordo); border-radius: 0; }
+  .eroe { border: 1px solid var(--accento); box-shadow: inset 0 0 30px rgb(61 220 117 / .12); }
+  .grande { font-size: 2.2rem; text-shadow: 0 0 14px rgb(61 220 117 / .55); }
+  button, input, select { border-radius: 0; }
+  nav { border-top: 1px solid var(--accento); }
+  nav button { border: 0; }
+  nav button[aria-current] { background: var(--accento); color: var(--su-accento); }
+  .hub .icona { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(3); }
+  progress { appearance: none; height: .6rem; border: 1px solid var(--bordo); background: transparent; }
+  progress::-webkit-progress-bar { background: transparent; }
+  progress::-webkit-progress-value { background: repeating-linear-gradient(90deg, var(--accento) 0 6px, transparent 6px 8px); }
+}
+
+/* Aurora: fondo sfumato e pannelli di vetro */
+:root[data-tema=aurora] {
+  color-scheme: dark;
+  --f-testo: Outfit, system-ui, sans-serif; --f-titoli: Outfit, system-ui, sans-serif;
+  --sfondo: #120f2b; --pannello: rgb(255 255 255 / .07); --bordo: rgb(255 255 255 / .17); --testo: #f3f1ff; --tenue: #bbb5dc;
+  --accento: #a497ff; --su-accento: #120f2b; --s1: #8b7cf6; --s2: #0e9f9a;
+  body { background: transparent; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 10% 5%, #4a2a8c 0, transparent 45%), radial-gradient(circle at 95% 35%, #0b5f6b 0, transparent 45%),
+      radial-gradient(circle at 30% 100%, #7a2358 0, transparent 50%), #120f2b; }
+  h1 { font-weight: 300; font-size: 1.9rem; }
+  h1 em { font-weight: 700; background: linear-gradient(90deg, #b9a8ff, #5fe0d0); background-clip: text; color: transparent; }
+  h2, h2.titolone { font-weight: 500; }
+  section, .eroe, .scorciatoia, .hub button { border-radius: 1.6rem; backdrop-filter: blur(18px); }
+  .eroe { text-align: center; }
+  .grande { font-weight: 200; font-size: 3.6rem; color: #fff; }
+  input, select { background: rgb(0 0 0 / .25); border-radius: 1rem; }
+  option { background: #1d1a3d; }
+  button { background: var(--pannello); border-radius: 999px; }
+  button[type=submit] { background: linear-gradient(90deg, #a497ff, #5fe0d0); border: 0; }
+  .hub { grid-template-columns: 1fr 1fr; }
+  .hub button { display: block; text-align: center; border-radius: 1.6rem; }
+  .hub button > * { display: block; }
+  .hub .icona { font-size: 2.3rem; margin-bottom: .4rem; }
+  nav { background: #17133a; border-radius: 1.6rem 1.6rem 0 0; }
+  nav button { border: 0; background: none; }
+  nav button[aria-current] { color: #fff; text-shadow: 0 0 12px #b9a8ff; }
+}
+
+/* Quaderno: carta a quadretti, fogli con nastro adesivo, titoli a mano */
+:root[data-tema=quaderno] {
+  --f-testo: Nunito, system-ui, sans-serif; --f-titoli: Caveat, cursive;
+  --sfondo: #fffdf6; --pannello: #fffdf6; --bordo: #b9c7de; --testo: #1f2a44; --tenue: #55607a;
+  --accento: #2a5db0; --su-accento: #fff; --s1: #2a5db0; --s2: #c43d3d;
+  body { background: linear-gradient(#dbe6f5 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, #dbe6f5 1px, transparent 1px) 0 0 / 22px 22px, var(--sfondo); }
+  h1 { font-size: 2.3rem; }
+  h1 em { color: #c43d3d; text-decoration: underline wavy; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  h2 { font-size: 1.7rem; }
+  h2.titolone { font-size: 2.6rem; }
+  section, .eroe, .scorciatoia, .hub button { position: relative; border: 2px solid var(--testo);
+    border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px; margin-top: 1.3rem; }
+  section::before, .eroe::before { content: ''; position: absolute; top: -.7rem; left: 50%; width: 6rem; height: 1.3rem;
+    transform: translateX(-50%) rotate(-3deg); background: rgb(240 205 110 / .65); }
+  .eroe { background: #fff3a8; transform: rotate(-.6deg); }
+  .eroe p, .eroe .etichetta, .eroe .stats span { color: #3d3a20; }
+  .grande { font-size: 4rem; color: var(--testo); }
+  .stats strong, .punteggio strong, .scorciatoia strong { font-family: Caveat, cursive; font-size: 1.7rem; }
+  .hub button { margin-top: 0; }
+  .hub button:nth-child(odd) { transform: rotate(-.7deg); }
+  .hub button:nth-child(even) { transform: rotate(.7deg); }
+  .hub strong { font: 700 1.6rem/1.1 Caveat, cursive; }
+  button, input, select { border: 2px solid var(--testo); border-radius: 15px 5px 12px 5px / 5px 12px 5px 15px; }
+  nav { border-top: 2px solid var(--testo); }
+  nav button { border: 0; }
+  nav button[aria-current] { background: #fff3a8; }
 }

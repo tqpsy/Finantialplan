@@ -13,6 +13,9 @@
     chiaro: { nome: 'Chiaro', testo: 'Pulito e arrotondato, come una banca digitale. Font Manrope.', colore: '#f3f4f8' },
     giornale: { nome: 'Giornale', testo: 'Carta color avorio e titoli eleganti. Font Fraunces e Source Sans.', colore: '#f7f2e8' },
     pop: { nome: 'Pop', testo: 'Deciso: bordi neri, ombre nette, giallo. Font Space Grotesk.', colore: '#fff4d6' },
+    terminale: { nome: 'Terminale', testo: 'Nero e verde, come uno schermo da computer. Font JetBrains Mono.', colore: '#050805' },
+    aurora: { nome: 'Aurora', testo: 'Scuro, sfumature di colore ed effetto vetro. Font Outfit.', colore: '#120f2b' },
+    quaderno: { nome: 'Quaderno', testo: 'Fogli a quadretti e titoli scritti a mano. Font Caveat e Nunito.', colore: '#fffdf6' },
   };
   // Icone disegnate a linee, griglia 24×24.
   const ICONE = {
