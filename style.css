@@ -114,11 +114,17 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
 .stili button[aria-pressed=true] { outline: 3px solid var(--accento); }
 .avviso { border-color: #b3261e; }
 
+.eroe { position: relative; }
+#sfoca { position: absolute; top: .7rem; right: .7rem; width: 2.75rem; padding: 0; display: grid; place-items: center; }
+.eroe #sfoca { color: inherit; }
+.sfocato { filter: blur(.45em); user-select: none; }
+
 /* Chiaro: schede morbide, riquadro principale pieno, menu sospeso */
 :root[data-tema=chiaro] {
   section, .scorciatoia, .hub button { border-color: transparent; box-shadow: 0 6px 22px rgb(30 30 70 / .07); border-radius: 1.4rem; }
   .eroe { background: linear-gradient(140deg, #4b36c9, #7a4fd8); border: 0; color: #fff; box-shadow: 0 12px 28px rgb(75 54 201 / .3); border-radius: 1.6rem; }
   .eroe .etichetta, .eroe p, .eroe .stats span, .eroe .grande { color: #fff; }
+  .eroe #sfoca { background: rgb(255 255 255 / .18); border-color: transparent; }
   .eroe .stats { border-color: rgb(255 255 255 / .3); }
   nav { left: .7rem; right: .7rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); padding: .35rem; border: 0; border-radius: 1.6rem; box-shadow: 0 8px 30px rgb(30 30 70 / .18); }
   nav button[aria-current] { background: #ece9fc; border-radius: 1.2rem; }

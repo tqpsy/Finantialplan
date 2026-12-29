@@ -21,6 +21,8 @@
   const ICONE = {
     home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', patrimonio: 'M4 7h16v12H4zM4 7l2-3h12l2 3M15 13h2',
     flussi: 'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4', obiettivi: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8',
+    occhio: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    occhioChiuso: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM4 4l16 16',
     simula: 'M4 19h16M5 15l5-6 4 3 6-7', altro: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
   };
   const icona = (id) => UI.svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'icona-nav' }, UI.svg('path', { d: ICONE[id] }));
@@ -130,10 +132,19 @@
       mesiCoperti: ris.mesiCoperti ?? 0, mesiObiettivo: Number(dati.impostazioni.mesiEmergenza) || 6,
       progressoFire: fi ? fi.progresso : 0 });
     const storico = [...dati.storico].sort((a, b) => a.mese.localeCompare(b.mese));
-    return [
-      eroe('Patrimonio netto', euro(Calc.patrimonioNetto(dati)), null, [
+    const nascosto = dati.impostazioni.sfoca === true;
+    const totale = eroe('Patrimonio netto', euro(Calc.patrimonioNetto(dati)), null, [
         ['liquidità', euro(Calc.liquidita(dati))], ['investimenti', euro(Calc.totaleInvestimenti(dati))],
-        ['immobili e beni', euro(Calc.totaleBeni(dati))], ['debiti', euro(Calc.totaleDebiti(dati))]]),
+        ['immobili e beni', euro(Calc.totaleBeni(dati))], ['debiti', euro(Calc.totaleDebiti(dati))]]);
+    // sfocate anche le singole voci: sommandole si ricava il totale
+    if (nascosto) totale.querySelectorAll('.grande, .stats strong').forEach((n) => {
+      n.classList.add('sfocato'); n.setAttribute('aria-hidden', 'true');
+    });
+    totale.prepend(el('button', { type: 'button', id: 'sfoca', 'aria-pressed': String(nascosto),
+      'aria-label': nascosto ? 'Mostra il patrimonio' : 'Sfoca il patrimonio',
+      onclick: () => { dati.impostazioni.sfoca = !nascosto; aggiorna(); } }, icona(nascosto ? 'occhioChiuso' : 'occhio')));
+    return [
+      totale,
       el('button', { type: 'button', class: 'scorciatoia', onclick: () => vai('simula', 'fire') },
         el('span', { class: 'etichetta' }, '🔥 Indipendenza finanziaria'),
         el('strong', {}, !fi ? 'Inserisci le spese di vita' : fi.anni === null ? 'oltre 100 anni' : `tra ${numero(fi.anni)} anni`),
@@ -153,7 +164,7 @@
           dati.storico.push({ mese, liquidita: Calc.liquidita(dati), patrimonio: Calc.patrimonioNetto(dati) });
           aggiorna();
         } }, 'Fotografa i saldi di questo mese')),
-      storico.length ? riquadro('Andamento', storico.length > 1
+      storico.length && !nascosto ? riquadro('Andamento', storico.length > 1
         ? grafico([{ nome: 'Patrimonio', valori: storico.map((s) => Number(s.patrimonio) || 0) },
           { nome: 'Liquidità', valori: storico.map((s) => Number(s.liquidita) || 0) }], storico.map((s) => String(s.mese)), 'Patrimonio e liquidità mese per mese')
         : el('p', {}, `Prima fotografia: ${storico[0].mese}. Il grafico compare dal secondo mese.`)) : null,
