@@ -34,7 +34,7 @@
     dati.impostazioni.tema = id;
     salva(); disegna();
   }
-  const { el, euro, numero, percento, eroe, riquadro, righe, grafico } = UI;
+  const { el, euro, numero, percento, testoDurata, eroe, riquadro, righe, grafico } = UI;
 
   let dati = carica();
   let scheda = 'home';
@@ -83,9 +83,6 @@
     }
     return voce;
   }
-
-  const testoDurata = (mesi) => [[Math.floor(mesi / 12), 'anno', 'anni'], [mesi % 12, 'mese', 'mesi']]
-    .filter(([q]) => q).map(([q, uno, tanti]) => `${q} ${q === 1 ? uno : tanti}`).join(' e ');
 
   // Capitale alla scadenza; senza scadenza, a 10 anni.
   function proiezione(v) {

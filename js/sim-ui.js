@@ -1,18 +1,19 @@
 // Pagine dei simulatori. Ognuno parte dai dati dell'utente; i cursori non modificano l'archivio.
 (function () {
-  const { el, euro, numero, percento, statistiche, eroe, riquadro, righe, grafico } = UI;
+  const { testoDurata, el, euro, numero, percento, statistiche, eroe, riquadro, righe, grafico } = UI;
 
   // Cursore + casella per scrivere il valore esatto.
   const c = (key, label, min, max, step, unita = '') => ({ key, label, min, max, step, unita });
   const s = (key, label, opzioni, ridisegna = false) => ({ key, label, opzioni, ridisegna });
   const variabile = (v) => v.regime === 'variabile';
 
-  // Durata in anni fino alla scadenza più lontana tra le voci; null se nessuna.
-  function anniResidui(voci) {
+  // Mesi fino alla scadenza più lontana tra le voci; null se nessuna.
+  function mesiAllaFine(voci) {
     const oggi = new Date(), mese = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0');
-    const mesi = Math.max(0, ...voci.map((v) => Calc.mesiResidui(v.scadenza, mese) || 0));
-    return mesi ? Math.max(1, Math.round(mesi / 12)) : null;
+    return Math.max(0, ...voci.map((v) => Calc.mesiResidui(v.scadenza, mese) || 0)) || null;
   }
+  const etichetteMesi = (punti) => punti.map(({ mese }) => (!mese ? '0' : mese < 12 ? mese + ' m.'
+    : Math.floor(mese / 12) + ' a.' + (mese % 12 ? ` ${mese % 12} m.` : '')));
 
   const anni = (punti) => punti.map((p) => p.anno + ' a.');
   const arrotonda = (v) => Math.round(v * 100) / 100;
@@ -46,24 +47,24 @@
     pac: {
       icona: '📊', titolo: 'Piano di accumulo', testo: 'Quanto cresce un versamento mensile, confrontato con tutto subito.',
       campi: [c('iniziale', 'Capitale iniziale', 0, 200000, 500, '€'), c('mensile', 'Versamento mensile', 0, 3000, 10, '€'),
-        c('durata', 'Durata', 1, 40, 1, 'anni'), c('rendimento', 'Rendimento annuo atteso', 0, 12, 0.1, '%'),
+        c('durata', 'Durata in mesi', 1, 480, 1, 'mesi'), c('rendimento', 'Rendimento annuo atteso', 0, 12, 0.1, '%'),
         c('inflazione', 'Inflazione annua', 0, 6, 0.1, '%')],
       iniziali(d) {
         const pac = d.investimenti.filter((i) => i.tipo === 'pac');
         return { iniziale: pac.reduce((t, i) => t + (Number(i.valore) || 0), 0),
-          mensile: pac.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 200, durata: Math.min(40, anniResidui(pac) ?? 20),
+          mensile: pac.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 200, durata: Math.min(480, mesiAllaFine(pac) ?? 240),
           rendimento: Calc.rendimentoMedio(pac) ?? 6, inflazione: 2 };
       },
       esito(v) {
-        const scenario = (delta) => Sim.accumulo(v.iniziale, v.mensile, v.durata, v.rendimento + delta);
+        const scenario = (delta) => Sim.accumuloMesi(v.iniziale, v.mensile, v.durata, v.rendimento + delta);
         const base = scenario(0), fine = base.at(-1);
-        const subito = Sim.accumulo(fine.versato, 0, v.durata, v.rendimento).at(-1).capitale;
-        return [eroe('Capitale finale', euro(fine.capitale), `dopo ${v.durata} anni, versando ${euro(fine.versato)}`,
+        const subito = Sim.capitaleDopo(fine.versato, 0, v.durata, v.rendimento);
+        return [eroe('Capitale finale', euro(fine.capitale), `dopo ${testoDurata(v.durata)}, versando ${euro(fine.versato)}`,
           [['prudente (−2 punti)', euro(scenario(-2).at(-1).capitale)], ['ottimista (+2 punti)', euro(scenario(2).at(-1).capitale)],
-            ['in euro di oggi', euro(fine.capitale / Math.pow(1 + v.inflazione / 100, v.durata))]]),
+            ['in euro di oggi', euro(fine.capitale / Math.pow(1 + v.inflazione / 100, v.durata / 12))]]),
         riquadro('Crescita nel tempo', grafico([
           { nome: 'Capitale', valori: base.map((p) => p.capitale) },
-          { nome: 'Versato', valori: base.map((p) => p.versato) }], anni(base), 'Capitale e versamenti nel tempo')),
+          { nome: 'Versato', valori: base.map((p) => p.versato) }], etichetteMesi(base), 'Capitale e versamenti nel tempo')),
         riquadro('Tutto subito o a rate?', righe([['A rate (PAC)', euro(fine.capitale)], ['Tutto il primo giorno (PIC)', euro(subito)]]),
           el('p', { class: 'nota' }, 'A parità di totale investito e con rendimento costante; nella realtà il PAC riduce il rischio di entrare nel momento sbagliato.'))];
       },
@@ -79,7 +80,7 @@
         const fondi = d.investimenti.filter((i) => i.tipo === 'pensione');
         return { montante: fondi.reduce((t, i) => t + (Number(i.valore) || 0), 0),
           volontario: fondi.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 50, azienda: 100,
-          durata: Math.min(45, anniResidui(fondi) ?? 30), rendimento: Calc.rendimentoMedio(fondi) ?? 4, inflazione: 2, aliquota: 33 };
+          durata: Math.min(45, Math.max(1, Math.round((mesiAllaFine(fondi) ?? 360) / 12))), rendimento: Calc.rendimentoMedio(fondi) ?? 4, inflazione: 2, aliquota: 33 };
       },
       esito(v) {
         const punti = Sim.accumulo(v.montante, v.volontario + v.azienda, v.durata, v.rendimento), fine = punti.at(-1);

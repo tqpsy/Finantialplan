@@ -19,6 +19,9 @@
   const percento = (v) => Math.round(v * 100) + '%';
   const compatto = (v) => Math.abs(v) >= 1e6 ? numero(v / 1e6) + ' Mln' : Math.abs(v) >= 1000 ? numero(v / 1000) + ' k' : numero(v, 0);
 
+  const testoDurata = (mesi) => [[Math.floor(mesi / 12), 'anno', 'anni'], [mesi % 12, 'mese', 'mesi']]
+    .filter(([q]) => q).map(([q, uno, tanti]) => `${q} ${q === 1 ? uno : tanti}`).join(' e ');
+
   const statistiche = (voci) => el('div', { class: 'stats' },
     voci.map(([t, v]) => el('div', {}, el('strong', {}, v), el('span', {}, t))));
   const eroe = (etichetta, valore, nota, voci) => el('div', { class: 'eroe' },
@@ -70,5 +73,5 @@
         el('tbody', {}, etichette.map((t, i) => el('tr', {}, el('td', {}, t), serie.map((s) => el('td', {}, euro(s.valori[i])))))))));
   }
 
-  window.UI = { el, svg, euro, numero, percento, statistiche, eroe, riquadro, righe, grafico };
+  window.UI = { testoDurata, el, svg, euro, numero, percento, statistiche, eroe, riquadro, righe, grafico };
 })();

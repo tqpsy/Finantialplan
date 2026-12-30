@@ -79,24 +79,22 @@
     return (Math.pow(1 + basso, 12) - 1) * 100;
   }
 
-  // Capitale anno per anno con versamenti a fine mese.
-  function accumulo(iniziale, mensile, anni, rendimento) {
+  // Capitale nel tempo con versamenti a fine mese. I punti sono equidistanti: ogni mese per le
+  // durate brevi, altrimenti il passo più lungo (fino a un anno) che cade esattamente sulla fine.
+  function accumuloMesi(iniziale, mensile, mesi, rendimento) {
     const r = mensileDaAnnuo(rendimento);
+    const mcd = (a, b) => (b ? mcd(b, a % b) : a);
+    const passo = mesi <= 24 ? 1 : mcd(mesi, 12);
     let capitale = iniziale;
-    const punti = [{ anno: 0, capitale, versato: iniziale }];
-    for (let m = 1; m <= anni * 12; m++) {
+    const punti = [{ mese: 0, anno: 0, capitale, versato: iniziale }];
+    for (let m = 1; m <= mesi; m++) {
       capitale = capitale * (1 + r) + mensile;
-      if (m % 12 === 0) punti.push({ anno: m / 12, capitale, versato: iniziale + mensile * m });
+      if (m % passo === 0) punti.push({ mese: m, anno: m / 12, capitale, versato: iniziale + mensile * m });
     }
     return punti;
   }
-
-  const capitaleDopo = (iniziale, mensile, mesi, rendimento) => {
-    const r = mensileDaAnnuo(rendimento);
-    let capitale = iniziale;
-    for (let m = 0; m < mesi; m++) capitale = capitale * (1 + r) + mensile;
-    return capitale;
-  };
+  const accumulo = (iniziale, mensile, anni, rendimento) => accumuloMesi(iniziale, mensile, anni * 12, rendimento);
+  const capitaleDopo = (iniziale, mensile, mesi, rendimento) => accumuloMesi(iniziale, mensile, mesi, rendimento).at(-1).capitale;
 
   const risparmioIrpef = (volontarioAnnuo, aliquota) =>
     (Math.min(volontarioAnnuo, LIMITE_DEDUZIONE) * aliquota) / 100;
@@ -143,7 +141,7 @@
     return { totale: voci.reduce((t, v) => t + v.punti, 0), voci };
   }
 
-  const api = { LIMITE_DEDUZIONE, COEFFICIENTI, capitaleDopo, scenarioTasso, inps, ammortamento, taeg, accumulo, risparmioIrpef, capitaleNecessario, fire, salute };
+  const api = { LIMITE_DEDUZIONE, COEFFICIENTI, capitaleDopo, scenarioTasso, inps, ammortamento, taeg, accumulo, accumuloMesi, risparmioIrpef, capitaleNecessario, fire, salute };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Sim = api;
 })(this);

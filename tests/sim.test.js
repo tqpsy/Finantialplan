@@ -37,6 +37,13 @@ test('pensione INPS contributiva', () => {
   assert.strictEqual(S.inps({ ...base, etaPensione: 71 }).coefficiente, 6.382);
 });
 
+test('accumulo di pochi mesi', () => {
+  assert.strictEqual(S.capitaleDopo(1000, 100, 7, 0), 1700);
+  assert.strictEqual(S.accumuloMesi(0, 100, 7, 0).length, 8);
+  const lungo = S.accumuloMesi(0, 100, 30, 0); // due anni e mezzo: un punto ogni 6 mesi
+  assert.deepStrictEqual(lungo.map((p) => p.mese), [0, 6, 12, 18, 24, 30]);
+});
+
 test('TAEG', () => {
   const rata = S.ammortamento(10000, 36, 7).primaRata;
   vicino(S.taeg(10000, 0, rata, 36), 7.23, 0.01);
