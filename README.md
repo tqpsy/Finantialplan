@@ -1,16 +1,46 @@
+<p align="center"><img src="icon-192.png" width="96" alt="Salvadanaio"></p>
+
 # Il mio patrimonio
 
-App offline per finanza personale, patrimonio e obiettivi. HTML e JavaScript senza dipendenze.
-I dati restano solo nel browser del dispositivo.
+App per la finanza personale: patrimonio, entrate e spese, obiettivi e simulatori.
+Funziona **offline** e i dati restano **solo sul tuo dispositivo**.
 
-## Avvio
-- **Più semplice:** apri `index.html` nel browser.
-- **Installabile (PC/telefono):** pubblica la cartella su un indirizzo HTTPS, oppure in locale
-  `python3 -m http.server 8000` e apri `http://localhost:8000`. Dopo la prima visita funziona offline.
+**Apri l'app:** https://tqpsy.github.io/Finantialplan/
 
-I due modi hanno archivi separati: per passare dall'uno all'altro usa esporta/importa backup.
+![Tre dei nove stili grafici, con dati di esempio](docs/anteprima.png)
 
-## Test
+## Cosa fa
+- Conti, contanti, investimenti, piani di accumulo, fondo pensione, fondi assicurativi, immobili.
+- Mutuo, prestiti, bollette, buste paga, spese di vita.
+- Patrimonio netto, bilancio mensile, andamento, punteggio di salute finanziaria.
+- Obiettivi: vacanze, accantonamento, riserva di emergenza, indipendenza finanziaria.
+- Simulatori: indipendenza finanziaria, piano di accumulo, fondo pensione, mutuo fisso e variabile,
+  pensione INPS, prestito.
+- Nove stili grafici e pulsante per sfocare il patrimonio.
+
+## Installazione sul telefono
+- **Android (Chrome):** menu ⋮ → *Installa app*.
+- **iPhone (Safari):** *Condividi* → *Aggiungi alla schermata Home*.
+
+## I tuoi dati
+Non vengono inviati a nessuno e non sono cifrati. Da **Altro → Backup** esportali ogni tanto:
+se rimuovi l'app o cancelli i dati del sito, li perdi. **Non caricare i backup su GitHub.**
+
+## Per chi modifica il codice
+HTML, CSS e JavaScript senza dipendenze, nessuna compilazione.
+
+    python3 -m http.server 8000     # poi http://localhost:8000
     node --test tests/*.test.js
 
-Struttura, regole di calcolo e prossimi passi: [docs/PROGETTO.md](docs/PROGETTO.md).
+| Cartella o file | Contenuto |
+|---|---|
+| `index.html`, `style.css` | pagina e stili |
+| `js/` | dati, calcoli, simulatori, interfaccia |
+| `manifest.webmanifest`, `sw.js`, `icon*` | installazione e uso offline |
+| `fonts/` | caratteri inclusi, licenza SIL OFL |
+| `tests/` | test dei calcoli |
+| `docs/PROGETTO.md` | regole di calcolo e scelte |
+
+A ogni modifica dei file dell'app aumenta `VERSIONE` in `sw.js`, altrimenti chi l'ha installata non la riceve.
+
+Le simulazioni sono indicative e non costituiscono consulenza finanziaria.

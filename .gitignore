@@ -1,0 +1,8 @@
+# Backup esportati dall'app: contengono dati personali, non vanno su GitHub
+patrimonio-*.json
+*.backup.json
+
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
