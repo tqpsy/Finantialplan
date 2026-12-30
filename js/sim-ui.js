@@ -240,7 +240,7 @@
     };
     mostra();
     return [el('div', { class: 'barra-sim' },
-      el('button', { type: 'button', onclick: () => azioni.apri(null) }, '← Simulatori'), el('span', {}, m.icona + ' ' + m.titolo)),
+      el('button', { type: 'button', onclick: () => azioni.apri(null) }, '← Simulatori'), el('span', {}, el('span', { class: 'emoji' }, m.icona + ' '), m.titolo)),
       testa,
       riquadro('Parametri', m.campi.filter((campo) => !campo.se || campo.se(valori)).map((campo) => controllo(campo, valori, cambia)),
         el('button', { type: 'button', onclick: () => { delete stato[id]; if (m.memorizza) azioni.memorizza(id); azioni.ridisegna(); } }, 'Ripristina dai miei dati'),

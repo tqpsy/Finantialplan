@@ -6,6 +6,10 @@
 @font-face { font-family: Outfit; src: url(fonts/outfit.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: Caveat; src: url(fonts/caveat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url(fonts/eb-garamond.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url(fonts/courier-prime.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url(fonts/courier-prime-bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 
 /* Chiaro (predefinito) */
 :root {
@@ -259,4 +263,122 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
   nav { border-top: 2px solid var(--testo); }
   nav button { border: 0; }
   nav button[aria-current] { background: #fff3a8; }
+}
+
+/* Scontrino: un unico rotolo di carta termica */
+:root[data-tema=scontrino] {
+  --f-testo: 'Courier Prime', Courier, monospace; --f-titoli: 'Courier Prime', Courier, monospace;
+  --sfondo: #fdfcf8; --pannello: #fdfcf8; --bordo: #8a877f; --testo: #24221f; --tenue: #5d5a53;
+  --accento: #24221f; --su-accento: #fdfcf8; --s1: #2f4f9a; --s2: #c2391b;
+  background: #8d877c;
+  body { max-width: 30rem; min-height: 100vh; font-size: 15px; box-shadow: 0 0 24px rgb(0 0 0 / .35); }
+  header { display: block; position: relative; text-align: center; border-bottom: 2px dashed var(--testo); padding: .5rem 0 .8rem; }
+  h1 { font-size: 1.35rem; text-transform: uppercase; letter-spacing: .08em; padding: 0 3rem; }
+  h1 em { color: inherit; }
+  h1::after { content: '*** documento personale ***'; display: block; font: 400 .75rem var(--f-testo); letter-spacing: 0; text-transform: none; margin-top: .3rem; }
+  #cambia-stile { position: absolute; right: 0; top: .3rem; }
+  h2, h2.titolone { text-transform: uppercase; text-align: center; font-size: 1rem; }
+  section, .eroe, .scorciatoia { border: 0; border-bottom: 2px dashed var(--testo); border-radius: 0; padding-left: 0; padding-right: 0; margin-top: 0; }
+  .eroe { text-align: center; }
+  .grande { color: var(--testo); font-size: 2.6rem; }
+  .eroe .stats { display: block; border-top: 1px dashed var(--bordo); text-align: left; }
+  .stats > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: .4rem; }
+  .stats > div::after { content: ''; order: 0; flex: 1; border-bottom: 2px dotted var(--bordo); }
+  .stats strong { order: -1; font-size: 1rem; }
+  .stats span { order: 1; font-size: .9rem; color: var(--testo); text-transform: uppercase; }
+  .scorciatoia { padding-top: 1rem; text-align: center; }
+  .emoji, .hub .icona { display: none; }
+  .hub { gap: 0; }
+  .hub button { display: block; border: 0; border-bottom: 1px dotted var(--testo); border-radius: 0; padding: .9rem 0; }
+  .hub button > * { display: block; }
+  .hub strong { text-transform: uppercase; }
+  .hub strong::after { content: ' >'; }
+  button, input, select { border: 1px solid var(--testo); border-radius: 0; background: transparent; }
+  button[type=submit] { background: var(--testo); }
+  .eroe #sfoca { border-color: var(--testo); }
+  progress { appearance: none; height: .7rem; border: 0; background: transparent; }
+  progress::-webkit-progress-bar { background: repeating-linear-gradient(90deg, #d8d5cc 0 6px, transparent 6px 9px); }
+  progress::-webkit-progress-value { background: repeating-linear-gradient(90deg, var(--testo) 0 6px, transparent 6px 9px); }
+  .linea.s2 { stroke-dasharray: 5 3; }
+  nav { border-top: 2px dashed var(--testo); max-width: 30rem; margin: 0 auto; }
+  nav button { border: 0; }
+  nav button[aria-current] { background: var(--testo); color: var(--su-accento); }
+}
+
+/* Svizzero: griglia, filetti spessi, un solo rosso; nessuna scheda e nessuna ombra */
+:root[data-tema=svizzero] {
+  --f-testo: Archivo, Helvetica, Arial, sans-serif; --f-titoli: Archivo, Helvetica, Arial, sans-serif;
+  --sfondo: #fff; --pannello: #fff; --bordo: #c9c9c9; --testo: #0a0a0a; --tenue: #555;
+  --accento: #d6251b; --su-accento: #fff; --s1: #d6251b; --s2: #1f5fbf;
+  main { counter-reset: parte; }
+  header { border-top: .7rem solid var(--testo); padding-top: .7rem; align-items: flex-start; }
+  h1 { font-weight: 900; font-size: 2.4rem; line-height: .9; letter-spacing: -.045em; text-transform: lowercase; }
+  h1 em { display: block; color: var(--accento); }
+  section, .eroe, .scorciatoia { border: 0; border-top: 3px solid var(--testo); border-radius: 0; padding-left: 0; padding-right: 0; margin-top: 2rem; }
+  section > h2 { counter-increment: parte; font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; }
+  section > h2::before { content: counter(parte, decimal-leading-zero); display: inline-block; min-width: 3rem; color: var(--accento); }
+  h2.titolone { font-weight: 900; font-size: 2.6rem; letter-spacing: -.04em; line-height: 1; }
+  .eroe { background: var(--accento); color: #fff; border: 0; padding: 1.2rem 1.1rem 1.4rem; margin-top: 1rem; }
+  .eroe .etichetta, .eroe p, .eroe .stats span, .eroe .grande { color: #fff; }
+  .grande { font-weight: 900; font-size: 3.5rem; letter-spacing: -.05em; line-height: 1.1; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 0 1rem; border: 0; }
+  .stats > div { border-top: 1px solid currentColor; padding: .5rem 0; }
+  .stats strong { font-size: 1.2rem; }
+  .scorciatoia { padding-top: .8rem; }
+  .scorciatoia strong { font-weight: 900; font-size: 2.2rem; letter-spacing: -.04em; }
+  .emoji, .hub .icona { display: none; }
+  .hub { gap: 0; counter-reset: voce; }
+  .hub button { counter-increment: voce; display: grid; grid-template-columns: 3.5rem 1fr; border: 0; border-top: 1px solid var(--testo); border-radius: 0; padding: 1rem 0; }
+  .hub button::before { content: counter(voce, decimal-leading-zero); grid-row: span 2; align-self: start; font: 900 1.5rem var(--f-titoli); color: var(--accento); }
+  .hub strong { font-weight: 800; font-size: 1.2rem; }
+  button, input, select { border: 2px solid var(--testo); border-radius: 0; }
+  button { font-weight: 700; }
+  button[type=submit] { background: var(--testo); border-color: var(--testo); }
+  .eroe #sfoca { border-color: #fff; background: transparent; }
+  section.avviso { border-top-color: var(--accento); }
+  progress { appearance: none; height: .4rem; border: 0; background: #e6e6e6; }
+  progress::-webkit-progress-bar { background: #e6e6e6; }
+  progress::-webkit-progress-value { background: var(--testo); }
+  nav { border-top: 3px solid var(--testo); }
+  nav .icona-nav { display: none; }
+  nav button { border: 0; font-size: .7rem; font-weight: 700; min-height: 3.2rem; justify-content: center; }
+  nav button[aria-current] { color: var(--testo); box-shadow: inset 0 .35rem var(--accento); }
+}
+
+/* Libro mastro: carta verdina rigata, doppia riga rossa di margine */
+:root[data-tema=mastro] {
+  --f-testo: 'EB Garamond', Garamond, serif; --f-titoli: 'EB Garamond', Garamond, serif;
+  --sfondo: #eef3e4; --pannello: #eef3e4; --bordo: #a9bfc4; --testo: #1d2a24; --tenue: #4d5b52;
+  --accento: #7a2c1f; --su-accento: #fff; --s1: #2c4f9e; --s2: #b23a2a;
+  body { font-size: 18px; padding-left: 2.3rem; background: linear-gradient(90deg, transparent 1.25rem, #c8655a 1.25rem 1.32rem, transparent 1.32rem 1.5rem, #c8655a 1.5rem 1.57rem, transparent 1.57rem), var(--sfondo); }
+  header { border-bottom: 3px double var(--testo); padding-bottom: .5rem; }
+  h1 { font-weight: 500; font-size: 1.9rem; font-variant: small-caps; }
+  h1 em { font-style: italic; }
+  h2 { font-weight: 600; font-variant: small-caps; font-size: 1.35rem; letter-spacing: .04em; border-bottom: 1px solid #c8655a; padding-bottom: .25rem; }
+  h2.titolone { font-size: 2rem; }
+  section, .eroe, .scorciatoia { border: 0; border-radius: 0; padding: 0; margin-top: 1.6rem; background: transparent; }
+  .eroe { padding-top: .2rem; }
+  .etichetta { font-style: italic; font-size: 1.05rem; }
+  .eroe .etichetta { display: block; padding-right: 3.5rem; }
+  .grande { display: block; width: fit-content; margin-top: .9rem; font: 700 2.7rem 'Courier Prime', monospace; color: var(--testo); border-bottom: 5px double var(--testo); letter-spacing: -.04em; }
+  .eroe .stats { display: block; border: 0; }
+  .stats > div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--bordo); padding: .3rem 0; }
+  .stats span { font-size: 1.05rem; color: var(--testo); }
+  .stats strong, td + td, .voce span + span, .valore input { font-family: 'Courier Prime', monospace; }
+  th, td { border-color: var(--bordo); }
+  td + td { border-left: 1px solid #d8a49d; }
+  .emoji, .hub .icona { display: none; }
+  .hub { gap: 0; counter-reset: voce; }
+  .hub button { counter-increment: voce; display: block; border: 0; border-bottom: 1px solid var(--bordo); border-radius: 0; background: transparent; padding: .7rem 0; }
+  .hub button > * { display: block; }
+  .hub strong { font-weight: 600; font-size: 1.3rem; }
+  .hub strong::before { content: counter(voce, upper-roman) '. '; color: var(--accento); }
+  button, input, select { border: 1px solid var(--testo); border-radius: 2px; background: transparent; }
+  button[type=submit] { background: var(--accento); }
+  progress { appearance: none; height: .35rem; border: 0; border-bottom: 1px solid var(--bordo); background: transparent; }
+  progress::-webkit-progress-bar { background: transparent; }
+  progress::-webkit-progress-value { background: var(--testo); }
+  nav { border-top: 3px double var(--testo); }
+  nav button { border: 0; font-size: .85rem; font-style: italic; }
+  nav button[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 }

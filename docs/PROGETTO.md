@@ -43,7 +43,7 @@ muovere i cursori non modifica l'archivio. L'aspetto si ispira a una pagina indi
   pensionechiara.it ed escap.it). Da aggiornare al prossimo biennio in `js/sim.js`.
 
 ## Aspetto
-Sei stili (Chiaro, Giornale, Pop, Terminale, Aurora, Quaderno) in `style.css`, scelti con "Aa" o da "Altro".
+Nove stili (Chiaro, Giornale, Pop, Terminale, Aurora, Quaderno, Scontrino, Svizzero, Libro mastro) in `style.css`, scelti con "Aa" o da "Altro".
 Font inclusi in `fonts/` (licenza SIL OFL), così funzionano offline.
 
 ## Prossimi passi possibili

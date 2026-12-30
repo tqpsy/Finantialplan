@@ -16,6 +16,9 @@
     terminale: { nome: 'Terminale', testo: 'Nero e verde, come uno schermo da computer. Font JetBrains Mono.', colore: '#050805' },
     aurora: { nome: 'Aurora', testo: 'Scuro, sfumature di colore ed effetto vetro. Font Outfit.', colore: '#120f2b' },
     quaderno: { nome: 'Quaderno', testo: 'Fogli a quadretti e titoli scritti a mano. Font Caveat e Nunito.', colore: '#fffdf6' },
+    scontrino: { nome: 'Scontrino', testo: 'Come uno scontrino di cassa: carta termica e righe tratteggiate. Font Courier Prime.', colore: '#fdfcf8' },
+    svizzero: { nome: 'Svizzero', testo: 'Come un manifesto: bianco, nero, rosso e molto spazio. Font Archivo.', colore: '#ffffff' },
+    mastro: { nome: 'Libro mastro', testo: 'Il registro del contabile: carta rigata e margine rosso. Font EB Garamond.', colore: '#eef3e4' },
   };
   // Icone disegnate a linee, griglia 24×24.
   const ICONE = {
@@ -146,7 +149,7 @@
     return [
       totale,
       el('button', { type: 'button', class: 'scorciatoia', onclick: () => vai('simula', 'fire') },
-        el('span', { class: 'etichetta' }, '🔥 Indipendenza finanziaria'),
+        el('span', { class: 'etichetta' }, el('span', { class: 'emoji' }, '🔥 '), 'Indipendenza finanziaria'),
         el('strong', {}, !fi ? 'Inserisci le spese di vita' : fi.anni === null ? 'oltre 100 anni' : `tra ${numero(fi.anni)} anni`),
         el('span', {}, fi ? `Capitale ${euro(fi.capitale)} su ${euro(fi.target)} · simula →` : 'Apri il simulatore →'),
         fi ? barra(fi.progresso) : null),
