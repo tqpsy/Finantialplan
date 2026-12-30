@@ -11,7 +11,7 @@ Funziona **offline** e i dati restano **solo sul tuo dispositivo**.
 
 ## Cosa fa
 - Conti, contanti, investimenti, piani di accumulo, fondo pensione, fondi assicurativi, immobili.
-- Mutuo, prestiti, bollette, buste paga, spese di vita.
+- Mutuo, prestiti, luce e gas mese per mese, altre bollette, buste paga, spese di vita.
 - Patrimonio netto, bilancio mensile, andamento, punteggio di salute finanziaria.
 - Obiettivi: vacanze, accantonamento, riserva di emergenza, indipendenza finanziaria.
 - Simulatori: indipendenza finanziaria, piano di accumulo, fondo pensione, mutuo fisso e variabile,

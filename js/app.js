@@ -4,7 +4,7 @@
   const SCHEDE = [
     { id: 'home', nome: 'Home', icona: 'home' },
     { id: 'patrimonio', nome: 'Patrimonio', icona: 'patrimonio', sezioni: ['conti', 'investimenti', 'beni', 'debiti'] },
-    { id: 'flussi', nome: 'Entrate e spese', icona: 'flussi', sezioni: ['buste', 'bollette'] },
+    { id: 'flussi', nome: 'Entrate e spese', icona: 'flussi', sezioni: ['buste', 'utenze', 'bollette'] },
     { id: 'obiettivi', nome: 'Obiettivi', icona: 'obiettivi', sezioni: ['obiettivi'] },
     { id: 'simula', nome: 'Simula', icona: 'simula' },
     { id: 'impostazioni', nome: 'Altro', icona: 'altro' },
@@ -96,6 +96,7 @@
 
   // Colonne calcolate, in coda ai campi inseriti.
   const EXTRA = {
+    utenze: [['Totale', (v) => euro((Number(v.luce) || 0) + (Number(v.gas) || 0), 2)]],
     debiti: [['Fine prevista', durata]],
     investimenti: [
       ['Guadagno finora', (v) => (v.versato === '' || v.versato == null ? '—' : euro((Number(v.valore) || 0) - v.versato, 2))],
@@ -104,7 +105,7 @@
   };
 
   function sezione(id) {
-    const { titolo, campi } = SEZIONI[id];
+    const { titolo, campi, nota } = SEZIONI[id];
     const inModifica = modifica && modifica.sezione === id ? modifica.indice : null;
     const voce = inModifica === null ? {} : dati[id][inModifica];
 
@@ -120,6 +121,9 @@
 
     return el('section', {},
       el('h2', {}, titolo),
+      nota ? el('p', {}, nota) : null,
+      id === 'utenze' && dati.utenze.length ? UI.statistiche(['luce', 'gas']
+        .map((t) => ['media ' + t + ' al mese', euro(Calc.mediaUtenza(dati, t), 2)])) : null,
       righe.length ? el('table', {},
         el('thead', {}, el('tr', {}, campi.map((c) => el('th', {}, c.label)),
           (EXTRA[id] || []).map(([titolo]) => el('th', {}, titolo)), el('th'))),
@@ -127,7 +131,11 @@
       el('form', { onsubmit: (e) => {
         e.preventDefault();
         const nuova = leggi(e.target, campi);
-        if (inModifica === null) dati[id].push(nuova); else dati[id][inModifica] = nuova;
+        if (id === 'utenze') {
+          if (nuova.luce === '' && nuova.gas === '') return alert('Inserisci l’importo di luce o gas.');
+          const altre = dati.utenze.filter((_, i) => i !== inModifica);
+          dati.utenze = Calc.inserisciUtenza(altre, nuova);
+        } else if (inModifica === null) dati[id].push(nuova); else dati[id][inModifica] = nuova;
         modifica = null; aggiorna();
       } },
         campi.map((c) => el('label', {}, c.label, input(c, voce[c.key]))),

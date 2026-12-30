@@ -6,7 +6,7 @@
 | Saldo bancario, contanti | Conti e contanti |
 | Investimenti, piani di accumulo, fondo pensione aggiuntivo, fondi assicurativi | Investimenti |
 | Mutuo, prestiti | Mutuo e prestiti |
-| Bollette | Bollette e spese ricorrenti |
+| Bollette | Luce e gas; Altre bollette e spese ricorrenti |
 | Buste paga | Buste paga e altre entrate |
 | Spese di vita (generiche) | Dati e ipotesi |
 | Vacanze, accantonamento | Obiettivi |
@@ -17,6 +17,7 @@ e prestiti fatti ad altri.
 
 ## Regole di calcolo
 - **Patrimonio netto** = conti + investimenti + beni e crediti − debiti residui.
+- **Luce e gas** = media degli ultimi 12 importi inseriti, separata per luce e gas, sommata alle altre bollette.
 - **Liquidità** = tutti i conti e i contanti, esclusi gli investimenti.
 - **Entrate medie** = media degli ultimi 12 mesi registrati.
 - **Spese di vita** = stima inserita a mano. In più, con due fotografie mensili:

@@ -10,7 +10,23 @@
   const patrimonioNetto = (d) => liquidita(d) + totaleInvestimenti(d) + totaleBeni(d) - totaleDebiti(d);
 
   const rateMensili = (d) => somma(d.debiti.filter((x) => n(x.residuo) > 0), (x) => x.rata);
-  const bolletteMensili = (d) => somma(d.bollette, (b) => n(b.importo) / (n(b.ogni) || 1));
+  // Media degli ultimi 12 importi inseriti per 'luce' o 'gas'; i mesi lasciati vuoti non contano.
+  function mediaUtenza(d, tipo) {
+    const voci = d.utenze.filter((u) => u[tipo] !== '' && u[tipo] != null)
+      .sort((a, b) => a.mese.localeCompare(b.mese)).slice(-12);
+    return voci.length ? somma(voci, (u) => u[tipo]) / voci.length : 0;
+  }
+
+  // Unisce la voce a quella dello stesso mese (i campi vuoti non cancellano) e ordina per mese.
+  function inserisciUtenza(lista, voce) {
+    const stessa = lista.find((u) => u.mese === voce.mese);
+    const piene = Object.fromEntries(Object.entries(voce).filter(([, v]) => v !== ''));
+    return [...lista.filter((u) => u !== stessa), { ...(stessa || voce), ...piene }]
+      .sort((a, b) => a.mese.localeCompare(b.mese));
+  }
+
+  const bolletteMensili = (d) => somma(d.bollette, (b) => n(b.importo) / (n(b.ogni) || 1))
+    + mediaUtenza(d, 'luce') + mediaUtenza(d, 'gas');
   const versamentiMensili = (d) => somma(d.investimenti, (i) => i.mensile);
 
   // Rendimento medio pesato su capitale e versamenti di un anno; null se nessuno è indicato.
@@ -104,7 +120,7 @@
   }
 
   const api = { mesiResidui, rendimentoMedio, liquidita, totaleInvestimenti, totaleBeni, totaleDebiti, patrimonioNetto, rateMensili,
-    bolletteMensili, versamentiMensili, redditoMensile, flussoMensile, pianoDebito, obiettivo,
+    bolletteMensili, mediaUtenza, inserisciUtenza, versamentiMensili, redditoMensile, flussoMensile, pianoDebito, obiettivo,
     riserva, indipendenza, speseDaSaldi };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Calc = api;

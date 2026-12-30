@@ -24,7 +24,11 @@
       f('residuo', 'Debito residuo €', 'number', { required: true }),
       f('tasso', 'Tasso annuo %'),
       f('rata', 'Rata mensile €', 'number', { required: true })] },
-    bollette: { titolo: 'Bollette e spese ricorrenti', campi: [nome,
+    utenze: { titolo: 'Luce e gas', nota: 'Una riga per mese. Se una bolletta copre due mesi, inseriscine metà in ciascuno. La media degli ultimi 12 importi entra da sola nel bilancio.', campi: [
+      f('mese', 'Mese', 'month', { required: true }),
+      f('luce', 'Luce €'),
+      f('gas', 'Gas €')] },
+    bollette: { titolo: 'Altre bollette e spese ricorrenti', nota: 'Acqua, internet, abbonamenti… Luce e gas vanno nella sezione qui sopra, per non contarli due volte.', campi: [nome,
       f('importo', 'Importo €', 'number', { required: true }),
       f('ogni', 'Frequenza', 'select', { options: FREQUENZE })] },
     buste: { titolo: 'Buste paga e altre entrate', campi: [

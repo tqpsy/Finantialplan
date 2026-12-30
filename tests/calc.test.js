@@ -71,3 +71,14 @@ test('importazione', () => {
   assert.throws(() => normalizza({ versione: 1, conti: 'x' }));
   assert.deepStrictEqual(normalizza({ versione: 1 }), datiVuoti());
 });
+
+test('luce e gas: media separata e unione per mese', () => {
+  const d = esempio();
+  d.utenze = C.inserisciUtenza([], { mese: '2026-12', luce: 80, gas: '' });
+  d.utenze = C.inserisciUtenza(d.utenze, { mese: '2026-11', luce: 60, gas: 100 });
+  d.utenze = C.inserisciUtenza(d.utenze, { mese: '2026-12', luce: '', gas: 140 });
+  assert.deepStrictEqual(d.utenze, [{ mese: '2026-11', luce: 60, gas: 100 }, { mese: '2026-12', luce: 80, gas: 140 }]);
+  assert.strictEqual(C.mediaUtenza(d, 'luce'), 70);
+  assert.strictEqual(C.mediaUtenza(d, 'gas'), 120);
+  assert.strictEqual(C.bolletteMensili(d), 110 + 70 + 120);
+});
