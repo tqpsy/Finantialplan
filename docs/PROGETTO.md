@@ -22,7 +22,7 @@ e prestiti fatti ad altri.
 - **Spese di vita** = stima inserita a mano. In più, con due fotografie mensili:
   saldo precedente + entrate − rate, bollette, versamenti − saldo attuale.
   Usa rate, bollette e versamenti attuali: è un'approssimazione.
-- **Rendimento atteso** (per investimento): usato per la colonna "Tra 10 anni" (lordo, costante) e, come media
+- **Rendimento atteso** (per investimento): usato per la colonna "Proiezione", fino alla scadenza (10 anni se non indicata) (lordo, costante) e, come media
   pesata, nei simulatori PAC e fondo pensione. L'indipendenza finanziaria usa invece il rendimento reale
   delle ipotesi.
 - **Versamenti mensili**: solo quelli pagati dal conto, non quelli già trattenuti in busta paga.

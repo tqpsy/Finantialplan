@@ -84,13 +84,25 @@
     return voce;
   }
 
+  const testoDurata = (mesi) => [[Math.floor(mesi / 12), 'anno', 'anni'], [mesi % 12, 'mese', 'mesi']]
+    .filter(([q]) => q).map(([q, uno, tanti]) => `${q} ${q === 1 ? uno : tanti}`).join(' e ');
+
+  // Capitale alla scadenza; senza scadenza, a 10 anni.
+  function proiezione(v) {
+    if (v.rendimento === '' || v.rendimento == null) return 'Indica il rendimento';
+    const residui = Calc.mesiResidui(v.scadenza, meseCorrente());
+    if (residui === 0) return 'Scadenza raggiunta';
+    const mesi = residui ?? 120;
+    const capitale = Sim.capitaleDopo(Number(v.valore) || 0, Number(v.mensile) || 0, mesi, Number(v.rendimento));
+    return `≈ ${euro(capitale)} tra ${testoDurata(mesi)}`;
+  }
+
   // Colonne calcolate, in coda ai campi inseriti.
   const EXTRA = {
     debiti: [['Fine prevista', durata]],
     investimenti: [
       ['Guadagno finora', (v) => (v.versato === '' || v.versato == null ? '—' : euro((Number(v.valore) || 0) - v.versato, 2))],
-      ['Tra 10 anni', (v) => (v.rendimento === '' || v.rendimento == null ? 'Indica il rendimento'
-        : '≈ ' + euro(Sim.accumulo(Number(v.valore) || 0, Number(v.mensile) || 0, 10, Number(v.rendimento)).at(-1).capitale))],
+      ['Proiezione', proiezione],
     ],
   };
 

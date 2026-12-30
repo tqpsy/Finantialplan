@@ -91,6 +91,13 @@
     return punti;
   }
 
+  const capitaleDopo = (iniziale, mensile, mesi, rendimento) => {
+    const r = mensileDaAnnuo(rendimento);
+    let capitale = iniziale;
+    for (let m = 0; m < mesi; m++) capitale = capitale * (1 + r) + mensile;
+    return capitale;
+  };
+
   const risparmioIrpef = (volontarioAnnuo, aliquota) =>
     (Math.min(volontarioAnnuo, LIMITE_DEDUZIONE) * aliquota) / 100;
 
@@ -136,7 +143,7 @@
     return { totale: voci.reduce((t, v) => t + v.punti, 0), voci };
   }
 
-  const api = { LIMITE_DEDUZIONE, COEFFICIENTI, scenarioTasso, inps, ammortamento, taeg, accumulo, risparmioIrpef, capitaleNecessario, fire, salute };
+  const api = { LIMITE_DEDUZIONE, COEFFICIENTI, capitaleDopo, scenarioTasso, inps, ammortamento, taeg, accumulo, risparmioIrpef, capitaleNecessario, fire, salute };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Sim = api;
 })(this);

@@ -60,6 +60,12 @@ test('rendimento medio pesato', () => {
   assert.strictEqual(C.rendimentoMedio([{ valore: 0, rendimento: 5 }]), 5);
 });
 
+test('mesi alla scadenza', () => {
+  assert.strictEqual(C.mesiResidui('2036-12', '2026-12'), 120);
+  assert.strictEqual(C.mesiResidui('2026-01', '2026-12'), 0);
+  assert.strictEqual(C.mesiResidui('', '2026-12'), null);
+});
+
 test('importazione', () => {
   assert.throws(() => normalizza({ foo: 1 }));
   assert.throws(() => normalizza({ versione: 1, conti: 'x' }));

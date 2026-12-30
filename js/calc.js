@@ -52,6 +52,9 @@
     return anno * 12 + mese - 1;
   };
 
+  // Mesi mancanti alla scadenza ('AAAA-MM'); null se non indicata.
+  const mesiResidui = (scadenza, meseCorrente) => (scadenza ? Math.max(0, indiceMese(scadenza) - indiceMese(meseCorrente)) : null);
+
   function obiettivo(o, meseCorrente) {
     const manca = Math.max(0, n(o.target) - n(o.accantonato));
     const progresso = n(o.target) > 0 ? Math.min(1, n(o.accantonato) / n(o.target)) : 0;
@@ -100,7 +103,7 @@
     return (n(prima.liquidita) + entrateRegistrate - fisse - n(dopo.liquidita)) / mesi;
   }
 
-  const api = { rendimentoMedio, liquidita, totaleInvestimenti, totaleBeni, totaleDebiti, patrimonioNetto, rateMensili,
+  const api = { mesiResidui, rendimentoMedio, liquidita, totaleInvestimenti, totaleBeni, totaleDebiti, patrimonioNetto, rateMensili,
     bolletteMensili, versamentiMensili, redditoMensile, flussoMensile, pianoDebito, obiettivo,
     riserva, indipendenza, speseDaSaldi };
   if (typeof module !== 'undefined') module.exports = api;

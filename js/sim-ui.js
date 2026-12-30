@@ -7,6 +7,13 @@
   const s = (key, label, opzioni, ridisegna = false) => ({ key, label, opzioni, ridisegna });
   const variabile = (v) => v.regime === 'variabile';
 
+  // Durata in anni fino alla scadenza più lontana tra le voci; null se nessuna.
+  function anniResidui(voci) {
+    const oggi = new Date(), mese = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0');
+    const mesi = Math.max(0, ...voci.map((v) => Calc.mesiResidui(v.scadenza, mese) || 0));
+    return mesi ? Math.max(1, Math.round(mesi / 12)) : null;
+  }
+
   const anni = (punti) => punti.map((p) => p.anno + ' a.');
   const arrotonda = (v) => Math.round(v * 100) / 100;
 
@@ -44,7 +51,7 @@
       iniziali(d) {
         const pac = d.investimenti.filter((i) => i.tipo === 'pac');
         return { iniziale: pac.reduce((t, i) => t + (Number(i.valore) || 0), 0),
-          mensile: pac.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 200, durata: 20,
+          mensile: pac.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 200, durata: Math.min(40, anniResidui(pac) ?? 20),
           rendimento: Calc.rendimentoMedio(pac) ?? 6, inflazione: 2 };
       },
       esito(v) {
@@ -72,7 +79,7 @@
         const fondi = d.investimenti.filter((i) => i.tipo === 'pensione');
         return { montante: fondi.reduce((t, i) => t + (Number(i.valore) || 0), 0),
           volontario: fondi.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 50, azienda: 100,
-          durata: 30, rendimento: Calc.rendimentoMedio(fondi) ?? 4, inflazione: 2, aliquota: 33 };
+          durata: Math.min(45, anniResidui(fondi) ?? 30), rendimento: Calc.rendimentoMedio(fondi) ?? 4, inflazione: 2, aliquota: 33 };
       },
       esito(v) {
         const punti = Sim.accumulo(v.montante, v.volontario + v.azienda, v.durata, v.rendimento), fine = punti.at(-1);
