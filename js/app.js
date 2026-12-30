@@ -62,7 +62,7 @@
   const mostra = (campo, v) => {
     if (v === '' || v == null) return '—';
     if (campo.type === 'select') return campo.options[v] ?? v;
-    if (campo.type === 'number') return campo.key === 'tasso' ? v + '%' : euro(v, 2);
+    if (campo.type === 'number') return ['tasso', 'rendimento'].includes(campo.key) ? v + '%' : euro(v, 2);
     return String(v);
   };
 
@@ -84,6 +84,16 @@
     return voce;
   }
 
+  // Colonne calcolate, in coda ai campi inseriti.
+  const EXTRA = {
+    debiti: [['Fine prevista', durata]],
+    investimenti: [
+      ['Guadagno finora', (v) => (v.versato === '' || v.versato == null ? '—' : euro((Number(v.valore) || 0) - v.versato, 2))],
+      ['Tra 10 anni', (v) => (v.rendimento === '' || v.rendimento == null ? 'Indica il rendimento'
+        : '≈ ' + euro(Sim.accumulo(Number(v.valore) || 0, Number(v.mensile) || 0, 10, Number(v.rendimento)).at(-1).capitale))],
+    ],
+  };
+
   function sezione(id) {
     const { titolo, campi } = SEZIONI[id];
     const inModifica = modifica && modifica.sezione === id ? modifica.indice : null;
@@ -91,7 +101,7 @@
 
     const righe = dati[id].map((v, i) => el('tr', {},
       campi.map((c) => el('td', { 'data-label': c.label }, mostra(c, v[c.key]))),
-      id === 'debiti' ? el('td', { 'data-label': 'Fine prevista' }, durata(v)) : null,
+      (EXTRA[id] || []).map(([titolo, calcola]) => el('td', { 'data-label': titolo }, calcola(v))),
       el('td', { class: 'azioni' },
         el('button', { type: 'button', onclick: () => { modifica = { sezione: id, indice: i }; disegna(); } }, 'Modifica'),
         el('button', { type: 'button', onclick: () => {
@@ -103,7 +113,7 @@
       el('h2', {}, titolo),
       righe.length ? el('table', {},
         el('thead', {}, el('tr', {}, campi.map((c) => el('th', {}, c.label)),
-          id === 'debiti' ? el('th', {}, 'Fine prevista') : null, el('th'))),
+          (EXTRA[id] || []).map(([titolo]) => el('th', {}, titolo)), el('th'))),
         el('tbody', {}, righe)) : el('p', { class: 'vuoto' }, 'Ancora nessuna voce.'),
       el('form', { onsubmit: (e) => {
         e.preventDefault();

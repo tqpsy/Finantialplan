@@ -13,6 +13,7 @@
       f('tipo', 'Tipo', 'select', { options: { investimento: 'Investimento', pac: 'Piano di accumulo', pensione: 'Fondo pensione', assicurativo: 'Fondo assicurativo' } }),
       f('valore', 'Valore attuale €', 'number', { required: true }),
       f('versato', 'Totale versato €'),
+      f('rendimento', 'Rendimento annuo atteso %'),
       f('mensile', 'Versamento mensile dal conto €')] },
     beni: { titolo: 'Immobili, beni e crediti', campi: [nome,
       f('tipo', 'Tipo', 'select', { options: { immobile: 'Immobile', bene: 'Altro bene', credito: 'Prestito fatto ad altri' } }),

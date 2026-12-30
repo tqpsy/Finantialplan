@@ -44,7 +44,8 @@
       iniziali(d) {
         const pac = d.investimenti.filter((i) => i.tipo === 'pac');
         return { iniziale: pac.reduce((t, i) => t + (Number(i.valore) || 0), 0),
-          mensile: pac.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 200, durata: 20, rendimento: 6, inflazione: 2 };
+          mensile: pac.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 200, durata: 20,
+          rendimento: Calc.rendimentoMedio(pac) ?? 6, inflazione: 2 };
       },
       esito(v) {
         const scenario = (delta) => Sim.accumulo(v.iniziale, v.mensile, v.durata, v.rendimento + delta);
@@ -71,7 +72,7 @@
         const fondi = d.investimenti.filter((i) => i.tipo === 'pensione');
         return { montante: fondi.reduce((t, i) => t + (Number(i.valore) || 0), 0),
           volontario: fondi.reduce((t, i) => t + (Number(i.mensile) || 0), 0) || 50, azienda: 100,
-          durata: 30, rendimento: 4, inflazione: 2, aliquota: 33 };
+          durata: 30, rendimento: Calc.rendimentoMedio(fondi) ?? 4, inflazione: 2, aliquota: 33 };
       },
       esito(v) {
         const punti = Sim.accumulo(v.montante, v.volontario + v.azienda, v.durata, v.rendimento), fine = punti.at(-1);

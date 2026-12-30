@@ -13,6 +13,15 @@
   const bolletteMensili = (d) => somma(d.bollette, (b) => n(b.importo) / (n(b.ogni) || 1));
   const versamentiMensili = (d) => somma(d.investimenti, (i) => i.mensile);
 
+  // Rendimento medio pesato su capitale e versamenti di un anno; null se nessuno è indicato.
+  function rendimentoMedio(lista) {
+    const note = lista.filter((i) => i.rendimento !== '' && i.rendimento != null);
+    if (!note.length) return null;
+    const peso = (i) => n(i.valore) + n(i.mensile) * 12;
+    const totale = somma(note, peso);
+    return totale > 0 ? somma(note, (i) => peso(i) * n(i.rendimento)) / totale : somma(note, (i) => i.rendimento) / note.length;
+  }
+
   // Media sugli ultimi 12 mesi registrati (tredicesima inclusa nel suo mese).
   function redditoMensile(d) {
     const mesi = [...new Set(d.buste.map((b) => b.mese))].sort().slice(-12);
@@ -91,7 +100,7 @@
     return (n(prima.liquidita) + entrateRegistrate - fisse - n(dopo.liquidita)) / mesi;
   }
 
-  const api = { liquidita, totaleInvestimenti, totaleBeni, totaleDebiti, patrimonioNetto, rateMensili,
+  const api = { rendimentoMedio, liquidita, totaleInvestimenti, totaleBeni, totaleDebiti, patrimonioNetto, rateMensili,
     bolletteMensili, versamentiMensili, redditoMensile, flussoMensile, pianoDebito, obiettivo,
     riserva, indipendenza, speseDaSaldi };
   if (typeof module !== 'undefined') module.exports = api;

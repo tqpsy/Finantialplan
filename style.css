@@ -103,7 +103,7 @@ th, td { text-align: left; padding: .45rem .3rem; border-bottom: 1px solid var(-
 .bilancio td + td, .bilancio th + th { text-align: right; }
 .bilancio td:first-child { white-space: nowrap; }
 .azioni { white-space: nowrap; }
-@media (max-width: 40rem) {
+@media (max-width: 60rem) {
   table:not(.bilancio) thead { display: none; }
   table:not(.bilancio) tr { display: block; border-bottom: 2px solid var(--bordo); padding: .4rem 0; }
   table:not(.bilancio) td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .15rem 0; white-space: normal; }

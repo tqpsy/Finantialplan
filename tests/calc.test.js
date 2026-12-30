@@ -54,6 +54,12 @@ test('spese di vita ricavate dai saldi', () => {
   assert.strictEqual(C.speseDaSaldi(d), 4000 + 3800 - 1010 - 5200);
 });
 
+test('rendimento medio pesato', () => {
+  assert.strictEqual(C.rendimentoMedio([{ valore: 3000, rendimento: 2 }, { valore: 1000, rendimento: 6 }, { valore: 500, rendimento: '' }]), 3);
+  assert.strictEqual(C.rendimentoMedio([{ valore: 100 }]), null);
+  assert.strictEqual(C.rendimentoMedio([{ valore: 0, rendimento: 5 }]), 5);
+});
+
 test('importazione', () => {
   assert.throws(() => normalizza({ foo: 1 }));
   assert.throws(() => normalizza({ versione: 1, conti: 'x' }));
